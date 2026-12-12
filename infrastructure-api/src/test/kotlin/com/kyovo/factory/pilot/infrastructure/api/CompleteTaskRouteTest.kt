@@ -104,6 +104,54 @@ class CompleteTaskRouteTest {
         }
     }
 
+    @Test
+    fun `given a task when patching completed false then it answers bad request as problem json`() {
+        testApplication {
+            // Given
+            configureApplication()
+            val id = postTask("Buy milk")
+
+            // When
+            val response = client.patchTask(id, """{"completed":false}""")
+
+            // Then
+            assertThat(response.status).isEqualTo(HttpStatusCode.BadRequest)
+            assertThat(response.contentType()?.withoutParameters()).isEqualTo(problemJson)
+        }
+    }
+
+    @Test
+    fun `given a task when patching completed null then it answers bad request as problem json`() {
+        testApplication {
+            // Given
+            configureApplication()
+            val id = postTask("Buy milk")
+
+            // When
+            val response = client.patchTask(id, """{"completed":null}""")
+
+            // Then
+            assertThat(response.status).isEqualTo(HttpStatusCode.BadRequest)
+            assertThat(response.contentType()?.withoutParameters()).isEqualTo(problemJson)
+        }
+    }
+
+    @Test
+    fun `given a task when patching an empty body then it answers bad request as problem json`() {
+        testApplication {
+            // Given
+            configureApplication()
+            val id = postTask("Buy milk")
+
+            // When
+            val response = client.patchTask(id, "{}")
+
+            // Then
+            assertThat(response.status).isEqualTo(HttpStatusCode.BadRequest)
+            assertThat(response.contentType()?.withoutParameters()).isEqualTo(problemJson)
+        }
+    }
+
     private fun ApplicationTestBuilder.configureApplication() {
         application {
             configureApi(apiDependenciesReporting(HealthStatus.UP))
@@ -120,9 +168,13 @@ class CompleteTaskRouteTest {
     }
 
     private suspend fun HttpClient.completeTask(id: String): HttpResponse {
+        return patchTask(id, """{"completed":true}""")
+    }
+
+    private suspend fun HttpClient.patchTask(id: String, body: String): HttpResponse {
         return patch("/api/v1/tasks/$id") {
             contentType(ContentType.Application.Json)
-            setBody("""{"completed":true}""")
+            setBody(body)
         }
     }
 }
