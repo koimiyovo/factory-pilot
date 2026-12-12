@@ -1,0 +1,14 @@
+{
+  "extraKnownMarketplaces": {
+    "mattpocock": {
+      "source": { "source": "github", "repo": "mattpocock/skills" }
+    },
+    "software-factory": {
+      "source": { "source": "github", "repo": "koimiyovo/software-factory" }
+    }
+  },
+  "enabledPlugins": {
+    "mattpocock-skills@mattpocock": true,
+    "kotlin-factory@software-factory": true
+  }
+}

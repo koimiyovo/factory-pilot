@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+cd "$(dirname "$0")/.."
+
+staged=()
+while IFS= read -r file; do
+    [[ -f "$file" ]] && staged+=("$file")
+done < <(git diff --cached --name-only --diff-filter=ACMR -- '*.kt' '*.kts')
+
+if [[ ${#staged[@]} -eq 0 ]]; then
+    exit 0
+fi
+
+tools="target/lint-tools"
+ktlint_jar="$tools/ktlint-cli-all.jar"
+detekt_jar="$tools/detekt-cli-all.jar"
+
+if [[ ! -f "$ktlint_jar" || ! -f "$detekt_jar" || pom.xml -nt "$ktlint_jar" || pom.xml -nt "$detekt_jar" ]]; then
+    echo "pre-commit: fetching ktlint and detekt"
+    ./mvnw -q -B -ntp -N dependency:copy@lint-tools
+    touch "$ktlint_jar" "$detekt_jar"
+fi
+
+echo "pre-commit: ktlint and detekt on ${#staged[@]} file(s)"
+failed=0
+
+if ! java --sun-misc-unsafe-memory-access=allow -jar "$ktlint_jar" --relative "${staged[@]}"; then
+    failed=1
+fi
+
+detekt_input="$(IFS=,; echo "${staged[*]}")"
+if ! java --sun-misc-unsafe-memory-access=allow -jar "$detekt_jar" --input "$detekt_input" --config config/detekt.yml --build-upon-default-config >/tmp/detekt-pre-commit.log 2>&1; then
+    grep -E '\.kts?:[0-9]+' /tmp/detekt-pre-commit.log || cat /tmp/detekt-pre-commit.log
+    failed=1
+fi
+
+if [[ "$failed" -ne 0 ]]; then
+    echo
+    echo "pre-commit: style check failed. Run ./mvnw ktlint:format, fix the detekt findings, then commit again."
+    exit 1
+fi
