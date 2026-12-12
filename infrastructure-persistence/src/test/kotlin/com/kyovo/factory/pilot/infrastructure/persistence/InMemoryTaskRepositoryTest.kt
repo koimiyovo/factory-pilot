@@ -24,6 +24,22 @@ class InMemoryTaskRepositoryTest {
     }
 
     @Test
+    fun `given a saved task when finding it by id then it is returned and an unknown id gives null`() {
+        // Given
+        val repository = InMemoryTaskRepository()
+        val task = aTask("task")
+        repository.save(task)
+
+        // When
+        val found = repository.findById(task.id)
+        val unknown = repository.findById(TaskId(UUID.randomUUID()))
+
+        // Then
+        assertThat(found).isEqualTo(task)
+        assertThat(unknown).isNull()
+    }
+
+    @Test
     fun `given concurrent saves when finding all then no task is lost or duplicated`() {
         // Given
         val repository = InMemoryTaskRepository()

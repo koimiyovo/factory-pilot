@@ -42,5 +42,9 @@ class ListTasksServiceTest {
         override fun findAll(): List<Task> {
             return tasks
         }
+
+        override fun findById(id: TaskId): Task? {
+            throw UnsupportedOperationException()
+        }
     }
 }

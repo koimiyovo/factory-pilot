@@ -35,5 +35,9 @@ class CreateTaskServiceTest {
         override fun findAll(): List<Task> {
             return saved
         }
+
+        override fun findById(id: TaskId): Task? {
+            return saved.firstOrNull { it.id == id }
+        }
     }
 }

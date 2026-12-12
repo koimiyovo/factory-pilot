@@ -1,6 +1,7 @@
 package com.kyovo.factory.pilot.main
 
 import com.kyovo.factory.pilot.application.health.CheckHealthService
+import com.kyovo.factory.pilot.application.task.CompleteTaskService
 import com.kyovo.factory.pilot.application.task.CreateTaskService
 import com.kyovo.factory.pilot.application.task.ListTasksService
 import com.kyovo.factory.pilot.infrastructure.api.ApiDependencies
@@ -16,5 +17,6 @@ fun wiredDependencies(): ApiDependencies {
         CheckHealthService(healthProbe),
         CreateTaskService(taskRepository, taskIdGenerator),
         ListTasksService(taskRepository),
+        CompleteTaskService(taskRepository),
     )
 }

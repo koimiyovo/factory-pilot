@@ -16,4 +16,9 @@ class InMemoryTaskRepository : TaskRepository {
     override fun findAll(): List<Task> {
         return tasks.values.toList()
     }
+
+    @Synchronized
+    override fun findById(id: TaskId): Task? {
+        return tasks[id]
+    }
 }
