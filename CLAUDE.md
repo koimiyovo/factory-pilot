@@ -14,3 +14,17 @@ This project is built with the software factory (`kotlin-factory` plugin). Its r
 2. Split with `/mattpocock-skills:to-tickets` (GitHub issues, vertical slices, Given-When-Then acceptance criteria).
 3. Label one issue `ready-for-agent`: the Agent workflow implements it and opens a PR.
 4. CI and the Review workflow check the PR. A human merges.
+
+## Agent skills
+
+### Issue tracker
+
+Issues and specs live as GitHub issues on koimiyovo/factory-pilot, driven with the `gh` CLI. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+Default vocabulary: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/agents/domain.md`.
