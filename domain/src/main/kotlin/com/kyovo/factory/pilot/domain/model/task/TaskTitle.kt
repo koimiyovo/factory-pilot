@@ -14,7 +14,7 @@ value class TaskTitle private constructor(val value: String) {
     companion object {
         const val MAX_LENGTH = 200
 
-        fun trimmed(raw: String): TaskTitle {
+        operator fun invoke(raw: String): TaskTitle {
             return TaskTitle(raw.trim())
         }
     }

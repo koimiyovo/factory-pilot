@@ -7,9 +7,9 @@ import org.junit.jupiter.api.Test
 
 class TaskTitleTest {
     @Test
-    fun `given a title surrounded by spaces when building it from trimmed text then the spaces are dropped`() {
+    fun `given a title surrounded by spaces when building it from raw text then the spaces are dropped`() {
         // When
-        val title = TaskTitle.trimmed("  Buy milk  ")
+        val title = TaskTitle("  Buy milk  ")
 
         // Then
         assertThat(title.value).isEqualTo("Buy milk")
@@ -18,7 +18,7 @@ class TaskTitleTest {
     @Test
     fun `given an empty value when building a title then it is rejected as blank`() {
         // When
-        val creation = ThrowingCallable { TaskTitle.trimmed("") }
+        val creation = ThrowingCallable { TaskTitle("") }
 
         // Then
         assertThatThrownBy(creation).isInstanceOf(BlankTaskTitleException::class.java)
@@ -27,7 +27,7 @@ class TaskTitleTest {
     @Test
     fun `given spaces only when building a title then it is rejected as blank`() {
         // When
-        val creation = ThrowingCallable { TaskTitle.trimmed("   ") }
+        val creation = ThrowingCallable { TaskTitle("   ") }
 
         // Then
         assertThatThrownBy(creation).isInstanceOf(BlankTaskTitleException::class.java)
@@ -36,7 +36,7 @@ class TaskTitleTest {
     @Test
     fun `given 200 characters when building a title then it is valid`() {
         // When
-        val title = TaskTitle.trimmed("a".repeat(200))
+        val title = TaskTitle("a".repeat(200))
 
         // Then
         assertThat(title.value).hasSize(200)
@@ -45,16 +45,16 @@ class TaskTitleTest {
     @Test
     fun `given 201 characters when building a title then it is rejected as too long`() {
         // When
-        val creation = ThrowingCallable { TaskTitle.trimmed("a".repeat(201)) }
+        val creation = ThrowingCallable { TaskTitle("a".repeat(201)) }
 
         // Then
         assertThatThrownBy(creation).isInstanceOf(TaskTitleTooLongException::class.java)
     }
 
     @Test
-    fun `given 200 characters padded with spaces when building it from trimmed text then it is valid`() {
+    fun `given 200 characters padded with spaces when building it from raw text then it is valid`() {
         // When
-        val title = TaskTitle.trimmed(" " + "a".repeat(200) + " ")
+        val title = TaskTitle(" " + "a".repeat(200) + " ")
 
         // Then
         assertThat(title.value).hasSize(200)

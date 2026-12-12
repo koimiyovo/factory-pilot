@@ -19,7 +19,7 @@ fun Route.taskRoutes(createTask: CreateTaskUseCase) {
             call.respondProblem(HttpStatusCode.BadRequest, "The title is required.")
             return@post
         }
-        val task = createTask.execute(CreateTaskCommand(TaskTitle.trimmed(title)))
+        val task = createTask.execute(CreateTaskCommand(TaskTitle(title)))
         call.response.header(HttpHeaders.Location, "${apiVersion(1)}/tasks/${task.id.value}")
         call.respond(HttpStatusCode.Created, task.toResponse())
     }
