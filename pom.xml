@@ -12,8 +12,10 @@
     <modules>
         <module>domain</module>
         <module>application</module>
-        <module>infrastructure</module>
-        <module>app</module>
+        <module>infrastructure-api</module>
+        <module>infrastructure-persistence</module>
+        <module>infrastructure-system</module>
+        <module>main</module>
         <module>architecture-tests</module>
     </modules>
 
@@ -67,7 +69,17 @@
             </dependency>
             <dependency>
                 <groupId>com.kyovo.factory.pilot</groupId>
-                <artifactId>infrastructure</artifactId>
+                <artifactId>infrastructure-api</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.kyovo.factory.pilot</groupId>
+                <artifactId>infrastructure-persistence</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.kyovo.factory.pilot</groupId>
+                <artifactId>infrastructure-system</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
