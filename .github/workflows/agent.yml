@@ -45,10 +45,11 @@ jobs:
             ${{ secrets.FACTORY_MARKETPLACE_URL }}
           plugins: |
             mattpocock-skills@mattpocock
+            factory-core@software-factory
             kotlin-factory@software-factory
           prompt: |
             Implement GitHub issue #${{ github.event.issue.number }} in ${{ github.repository }}.
-            Follow the kotlin-factory:implement-ticket skill from start to finish.
+            Follow the factory-core:implement-ticket skill from start to finish.
           claude_args: |
             --max-turns 80
             --allowedTools "Read,Edit,Write,Glob,Grep,Bash(./mvnw:*),Bash(git:*),Bash(gh issue view:*),Bash(gh issue comment:*),Bash(gh issue edit:*),Bash(gh pr create:*),Bash(gh pr view:*)"

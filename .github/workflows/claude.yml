@@ -43,6 +43,7 @@ jobs:
             ${{ secrets.FACTORY_MARKETPLACE_URL }}
           plugins: |
             mattpocock-skills@mattpocock
+            factory-core@software-factory
             kotlin-factory@software-factory
           claude_args: |
             --max-turns 60
