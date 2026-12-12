@@ -25,7 +25,7 @@ if [[ -n "${EXEC_FILE:-}" && -f "$EXEC_FILE" ]]; then
 fi
 
 issue_body="$(gh issue view "$ISSUE" --json body --jq .body)"
-criteria="$(grep -ciE '^[[:space:]>*-]*(\*\*)?given\b' <<< "$issue_body" || true)"
+criteria="$(grep -ciE '^[[:space:]>*-]*(\[[ xX]\][[:space:]]*)?(\*\*)?given\b' <<< "$issue_body" || true)"
 
 pr="$(gh pr list --state open --limit 50 --json number,body \
     --jq "[.[] | select(.body | test(\"(?i)(closes|fixes|resolves) #${ISSUE}\\\\b\"))] | first | .number // empty")"
