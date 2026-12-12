@@ -1,7 +1,10 @@
 package com.kyovo.factory.pilot.infrastructure.api
 
 import com.kyovo.factory.pilot.domain.model.task.Task
+import com.kyovo.factory.pilot.domain.model.task.TaskId
 import com.kyovo.factory.pilot.domain.model.task.TaskTitle
+import com.kyovo.factory.pilot.domain.port.primary.CompleteTaskCommand
+import com.kyovo.factory.pilot.domain.port.primary.CompleteTaskUseCase
 import com.kyovo.factory.pilot.domain.port.primary.CreateTaskCommand
 import com.kyovo.factory.pilot.domain.port.primary.CreateTaskUseCase
 import com.kyovo.factory.pilot.domain.port.primary.ListTasksUseCase
@@ -12,9 +15,11 @@ import io.ktor.server.response.header
 import io.ktor.server.response.respond
 import io.ktor.server.routing.Route
 import io.ktor.server.routing.get
+import io.ktor.server.routing.patch
 import io.ktor.server.routing.post
+import java.util.UUID
 
-fun Route.taskRoutes(createTask: CreateTaskUseCase, listTasks: ListTasksUseCase) {
+fun Route.taskRoutes(createTask: CreateTaskUseCase, listTasks: ListTasksUseCase, completeTask: CompleteTaskUseCase) {
     post("/tasks") {
         val title = call.receive<CreateTaskRequest>().title
         if (title == null) {
@@ -28,6 +33,22 @@ fun Route.taskRoutes(createTask: CreateTaskUseCase, listTasks: ListTasksUseCase)
     get("/tasks") {
         call.respond(listTasks.execute().map { it.toResponse() })
     }
+    patch("/tasks/{id}") {
+        val id = taskIdOrNull(call.parameters["id"])
+        if (id == null) {
+            call.respondProblem(HttpStatusCode.NotFound, "The requested task does not exist.")
+            return@patch
+        }
+        if (call.receive<CompleteTaskRequest>().completed != true) {
+            call.respondProblem(HttpStatusCode.BadRequest, "Only completed=true is supported.")
+            return@patch
+        }
+        call.respond(completeTask.execute(CompleteTaskCommand(id)).toResponse())
+    }
+}
+
+private fun taskIdOrNull(text: String?): TaskId? {
+    return runCatching { TaskId(UUID.fromString(text)) }.getOrNull()
 }
 
 private fun Task.toResponse(): TaskResponse {
