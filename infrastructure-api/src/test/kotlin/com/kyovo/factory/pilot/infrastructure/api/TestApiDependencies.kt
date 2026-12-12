@@ -5,12 +5,22 @@ import com.kyovo.factory.pilot.domain.model.task.Task
 import com.kyovo.factory.pilot.domain.model.task.TaskId
 import com.kyovo.factory.pilot.domain.port.primary.CheckHealthUseCase
 import com.kyovo.factory.pilot.domain.port.primary.CreateTaskUseCase
+import com.kyovo.factory.pilot.domain.port.primary.ListTasksUseCase
 import java.util.UUID
 
 fun apiDependenciesReporting(status: HealthStatus): ApiDependencies {
-    return ApiDependencies(CheckHealthUseCase { status }, createTaskWithRandomId())
+    val createdTasks = mutableListOf<Task>()
+    return ApiDependencies(
+        CheckHealthUseCase { status },
+        createTaskWithRandomId(createdTasks),
+        ListTasksUseCase { createdTasks.toList() },
+    )
 }
 
-fun createTaskWithRandomId(): CreateTaskUseCase {
-    return CreateTaskUseCase { command -> Task(TaskId(UUID.randomUUID()), command.title, false) }
+fun createTaskWithRandomId(createdTasks: MutableList<Task>): CreateTaskUseCase {
+    return CreateTaskUseCase { command ->
+        val task = Task(TaskId(UUID.randomUUID()), command.title, false)
+        createdTasks.add(task)
+        task
+    }
 }

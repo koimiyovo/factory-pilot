@@ -9,7 +9,7 @@ val technicalPaths: Set<String> = setOf("/health")
 
 fun Route.apiRoutes(dependencies: ApiDependencies) {
     route(apiVersion(1)) {
-        taskRoutes(dependencies.createTask)
+        taskRoutes(dependencies.createTask, dependencies.listTasks)
     }
 }
 

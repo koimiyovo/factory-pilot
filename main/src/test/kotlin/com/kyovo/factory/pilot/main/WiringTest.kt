@@ -46,4 +46,23 @@ class WiringTest {
             assertThat(response.bodyAsText()).contains(""""title":"Buy milk"""")
         }
     }
+
+    @Test
+    fun `given the production wiring when listing tasks after creating one then the real adapters return it`() {
+        testApplication {
+            // Given
+            application { configureApi(wiredDependencies()) }
+            client.post("/api/v1/tasks") {
+                contentType(ContentType.Application.Json)
+                setBody("""{"title":"Buy milk"}""")
+            }
+
+            // When
+            val response = client.get("/api/v1/tasks")
+
+            // Then
+            assertThat(response.status).isEqualTo(HttpStatusCode.OK)
+            assertThat(response.bodyAsText()).contains(""""title":"Buy milk"""")
+        }
+    }
 }
