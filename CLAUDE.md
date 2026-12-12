@@ -12,7 +12,7 @@ This project is built with the software factory (`kotlin-factory` plugin). Its r
 
 1. Specify with `/mattpocock-skills:grill-me`, then `/mattpocock-skills:to-spec`.
 2. Split with `/mattpocock-skills:to-tickets` (GitHub issues, vertical slices, Given-When-Then acceptance criteria).
-3. Label one issue `ready-for-agent`: the Agent workflow implements it and opens a PR.
+3. Add the `agent:implement` label to one ticket: the Agent workflow implements it and opens a PR. Only a human adds this label. (`ready-for-agent`, set by the spec and ticket skills, only means the ticket is ready; it starts nothing.)
 4. CI and the Review workflow check the PR. A human merges.
 
 ## Agent skills
