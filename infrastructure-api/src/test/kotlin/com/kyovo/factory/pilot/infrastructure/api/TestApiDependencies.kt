@@ -4,18 +4,16 @@ import com.kyovo.factory.pilot.domain.model.health.HealthStatus
 import com.kyovo.factory.pilot.domain.model.task.Task
 import com.kyovo.factory.pilot.domain.model.task.TaskId
 import com.kyovo.factory.pilot.domain.model.task.TaskNotFoundException
-import com.kyovo.factory.pilot.domain.port.primary.CheckHealthUseCase
 import com.kyovo.factory.pilot.domain.port.primary.CompleteTaskUseCase
 import com.kyovo.factory.pilot.domain.port.primary.CreateTaskUseCase
-import com.kyovo.factory.pilot.domain.port.primary.ListTasksUseCase
-import java.util.UUID
+import java.util.*
 
 fun apiDependenciesReporting(status: HealthStatus): ApiDependencies {
     val createdTasks = mutableListOf<Task>()
     return ApiDependencies(
-        CheckHealthUseCase { status },
+        { status },
         createTaskWithRandomId(createdTasks),
-        ListTasksUseCase { createdTasks.toList() },
+        { createdTasks.toList() },
         completeTaskIn(createdTasks),
     )
 }
