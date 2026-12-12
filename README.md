@@ -8,7 +8,7 @@ Kotlin + Ktor REST API, Maven, Java 25, Domain-Driven Design with a hexagonal ar
 ./mvnw ktlint:format               # fix formatting
 ./mvnw -pl main -am package -DskipTests && java -jar main/target/main-0.1.0-SNAPSHOT.jar
 curl localhost:8080/health          # technical endpoint
-curl localhost:8080/api/v1/status   # business endpoints live under /api/v{n}
+curl -X POST localhost:8080/api/v1/tasks -H 'Content-Type: application/json' -d '{"title":"Buy milk"}'   # business endpoints live under /api/v{n}
 ```
 
 Modules: `domain` (model, primary and secondary ports) ← `application` (services) ; `infrastructure-*` (adapters, one module each) → `domain` ; `main` wires everything.
