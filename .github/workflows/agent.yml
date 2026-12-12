@@ -33,6 +33,9 @@ jobs:
         id: start
         run: echo "at=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_OUTPUT"
 
+      - name: Install the git hooks (commit prefix, style)
+        run: git config core.hooksPath .githooks
+
       - uses: anthropics/claude-code-action@v1
         id: claude
         with:

@@ -23,6 +23,14 @@ jobs:
           java-version: '25'
           cache: maven
 
+      - name: Commit messages start with [<branch>]
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          BRANCH: ${{ github.event.pull_request.head.ref }}
+        run: .github/scripts/check-commit-prefix.sh
+
       - name: Build, test and Konsist
         run: ./mvnw -B -ntp verify
 
