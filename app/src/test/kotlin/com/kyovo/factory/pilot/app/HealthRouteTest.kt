@@ -1,8 +1,10 @@
 package com.kyovo.factory.pilot.app
 
 import com.kyovo.factory.pilot.application.CheckHealth
+import com.kyovo.factory.pilot.application.CreateTask
 import com.kyovo.factory.pilot.application.port.HealthProbe
 import com.kyovo.factory.pilot.domain.HealthStatus
+import com.kyovo.factory.pilot.infrastructure.task.InMemoryTaskRepository
 import io.ktor.client.request.get
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.HttpStatusCode
@@ -56,6 +58,6 @@ class HealthRouteTest {
     }
 
     private fun dependenciesReporting(status: HealthStatus): Dependencies {
-        return Dependencies(CheckHealth(HealthProbe { status }))
+        return Dependencies(CheckHealth(HealthProbe { status }), CreateTask(InMemoryTaskRepository()))
     }
 }

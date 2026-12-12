@@ -5,6 +5,7 @@ import io.ktor.http.HttpStatusCode
 import io.ktor.server.application.Application
 import io.ktor.server.application.ApplicationCall
 import io.ktor.server.application.install
+import io.ktor.server.plugins.BadRequestException
 import io.ktor.server.plugins.statuspages.StatusPages
 import io.ktor.server.request.path
 import io.ktor.server.response.respondText
@@ -20,6 +21,9 @@ fun Application.installProblemDetails() {
     install(StatusPages) {
         status(HttpStatusCode.NotFound) { call, status ->
             call.respondProblem(status, "The requested resource does not exist.")
+        }
+        exception<BadRequestException> { call, _ ->
+            call.respondProblem(HttpStatusCode.BadRequest, "The request body is invalid.")
         }
         exception<Throwable> { call, _ ->
             call.respondProblem(HttpStatusCode.InternalServerError, "An unexpected error occurred.")
