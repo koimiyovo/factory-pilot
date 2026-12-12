@@ -1,6 +1,6 @@
 # Project instructions
 
-This project is built with the software factory (`kotlin-factory` plugin). Its rules load at the start of every session.
+This project is built with the software factory (`factory-core` and `kotlin-factory` plugins). Their rules load at the start of every session.
 
 ## Build
 

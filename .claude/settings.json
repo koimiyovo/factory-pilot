@@ -15,6 +15,7 @@
   },
   "enabledPlugins": {
     "mattpocock-skills@mattpocock": true,
+    "factory-core@software-factory": true,
     "kotlin-factory@software-factory": true
   },
   "permissions": {
