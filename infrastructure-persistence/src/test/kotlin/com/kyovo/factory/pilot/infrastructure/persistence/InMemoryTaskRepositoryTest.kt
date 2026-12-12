@@ -24,7 +24,7 @@ class InMemoryTaskRepositoryTest {
     }
 
     @Test
-    fun `given concurrent saves when finding all then no task is lost`() {
+    fun `given concurrent saves when finding all then no task is lost or duplicated`() {
         // Given
         val repository = InMemoryTaskRepository()
         val pool = Executors.newFixedThreadPool(8)
@@ -35,7 +35,7 @@ class InMemoryTaskRepositoryTest {
         pool.shutdown()
 
         // Then
-        assertThat(repository.findAll()).hasSize(500)
+        assertThat(repository.findAll()).hasSize(500).doesNotHaveDuplicates()
     }
 
     private fun aTask(title: String): Task {
