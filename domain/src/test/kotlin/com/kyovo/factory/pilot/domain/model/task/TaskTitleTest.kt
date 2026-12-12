@@ -18,7 +18,7 @@ class TaskTitleTest {
     @Test
     fun `given an empty value when building a title then it is rejected as blank`() {
         // When
-        val creation = ThrowingCallable { TaskTitle("") }
+        val creation = ThrowingCallable { TaskTitle.trimmed("") }
 
         // Then
         assertThatThrownBy(creation).isInstanceOf(BlankTaskTitleException::class.java)
@@ -36,7 +36,7 @@ class TaskTitleTest {
     @Test
     fun `given 200 characters when building a title then it is valid`() {
         // When
-        val title = TaskTitle("a".repeat(200))
+        val title = TaskTitle.trimmed("a".repeat(200))
 
         // Then
         assertThat(title.value).hasSize(200)
@@ -45,7 +45,7 @@ class TaskTitleTest {
     @Test
     fun `given 201 characters when building a title then it is rejected as too long`() {
         // When
-        val creation = ThrowingCallable { TaskTitle("a".repeat(201)) }
+        val creation = ThrowingCallable { TaskTitle.trimmed("a".repeat(201)) }
 
         // Then
         assertThatThrownBy(creation).isInstanceOf(TaskTitleTooLongException::class.java)

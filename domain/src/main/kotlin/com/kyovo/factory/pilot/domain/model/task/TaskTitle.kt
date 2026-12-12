@@ -1,13 +1,12 @@
 package com.kyovo.factory.pilot.domain.model.task
 
 @JvmInline
-value class TaskTitle(val value: String) {
+value class TaskTitle private constructor(val value: String) {
     init {
-        val trimmed = value.trim()
-        if (trimmed.isEmpty()) {
+        if (value.isEmpty()) {
             throw BlankTaskTitleException()
         }
-        if (trimmed.length > MAX_LENGTH) {
+        if (value.length > MAX_LENGTH) {
             throw TaskTitleTooLongException()
         }
     }
