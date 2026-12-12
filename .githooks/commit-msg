@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+message_file="$1"
+first_line="$(head -n 1 "$message_file")"
+
+if [[ "$first_line" == "Merge "* || "$first_line" == "Revert "* || "$first_line" == "fixup! "* || "$first_line" == "squash! "* ]]; then
+    exit 0
+fi
+
+branch="$(git symbolic-ref --quiet --short HEAD || true)"
+if [[ -z "$branch" ]]; then
+    exit 0
+fi
+
+prefix="[$branch] "
+if [[ "$first_line" != "$prefix"?* ]]; then
+    echo "commit-msg: the message must start with \"$prefix\" followed by a description."
+    echo "commit-msg: got \"$first_line\""
+    exit 1
+fi

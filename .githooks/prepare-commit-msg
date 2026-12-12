@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+message_file="$1"
+source="${2:-}"
+
+case "$source" in
+    merge | squash | commit) exit 0 ;;
+esac
+
+branch="$(git symbolic-ref --quiet --short HEAD || true)"
+if [[ -z "$branch" ]]; then
+    exit 0
+fi
+
+prefix="[$branch]"
+first_line="$(head -n 1 "$message_file")"
+if [[ "$first_line" == "$prefix"* ]]; then
+    exit 0
+fi
+
+if [[ -z "$(grep -v '^#' "$message_file" | tr -d '[:space:]')" ]]; then
+    printf '%s \n' "$prefix" | cat - "$message_file" > "$message_file.tmp"
+else
+    { printf '%s %s\n' "$prefix" "$first_line"; tail -n +2 "$message_file"; } > "$message_file.tmp"
+fi
+mv "$message_file.tmp" "$message_file"

@@ -6,7 +6,15 @@ This project is built with the software factory (`kotlin-factory` plugin). Its r
 
 - Java 25, Maven wrapper: `./mvnw verify` runs the tests and the Konsist architecture tests. It must pass before any PR. It also installs the git hooks (`core.hooksPath=.githooks`).
 - Style: the pre-commit hook runs ktlint and detekt on the Kotlin files of each commit (CLI jars fetched once into `target/lint-tools`). Fix with `./mvnw ktlint:format`. CI runs the same checks as a backstop.
-- Modules, from the inside out: `domain` (pure Kotlin, no framework), `application` (use cases and ports), `infrastructure` (adapters implementing the ports), `app` (Ktor wiring and HTTP). `architecture-tests` enforces the layering and the coding conventions.
+- Commits: the message starts with `[<branch>] ` (`[feature/42-create-ticket] Reject a blank title`). The `prepare-commit-msg` hook adds it, the `commit-msg` hook checks it.
+- Modules (Domain-Driven Design, hexagonal; see the `hexagonal-architecture` and `domain-driven-design` skills and `docs/adr/`):
+  - `domain`: pure Kotlin. `model` (aggregates, entities, value objects, domain exceptions), `port.primary` (`XxxUseCase` interfaces with their `Command`/`Query`), `port.secondary` (interfaces the domain needs, named by role: `TaskRepository`, `Clock`).
+  - `application`: one `XxxService` per `XxxUseCase` (`CreateTaskUseCase` → `CreateTaskService`). Plain Kotlin, no framework.
+  - `infrastructure-*`: one module per kind of adapter, depending only on `domain`: `infrastructure-api` (Ktor routes, DTOs, problem details), `infrastructure-system` (process-level adapters), and new ones as needed (`infrastructure-persistence`, `infrastructure-notification`…).
+  - `main`: the only module that sees everything; it wires services and adapters and starts the server.
+  - `architecture-tests`: Konsist checks of the layering, the DDD conventions and the coding conventions.
+- Values: no primitive (`String`, `Int`, `UUID`, `Instant`…) in entities, commands, queries or port signatures; wrap them in `@JvmInline value class` value objects that validate in `init`.
+- HTTP: business routes go under `/api/v{n}` in `infrastructure-api/.../ApiRoutes.kt` (see the rest-api-design skill); `RoutesVersioningTest` enforces it. Domain exceptions (`InvalidValueException`, `NotFoundException`, `ConflictException`) become problem+json 400/404/409 in `ProblemDetails.kt`.
 
 ## Workflow
 
