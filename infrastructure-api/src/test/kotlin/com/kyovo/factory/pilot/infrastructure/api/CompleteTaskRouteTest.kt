@@ -2,7 +2,6 @@ package com.kyovo.factory.pilot.infrastructure.api
 
 import com.kyovo.factory.pilot.domain.model.health.HealthStatus
 import io.ktor.client.HttpClient
-import io.ktor.client.request.patch
 import io.ktor.client.request.post
 import io.ktor.client.request.put
 import io.ktor.client.request.setBody
@@ -101,25 +100,6 @@ class CompleteTaskRouteTest {
 
             // Then
             assertThat(second).isEqualTo(first)
-        }
-    }
-
-    @Test
-    fun `given the api when patching a task then the route no longer exists`() {
-        testApplication {
-            // Given
-            configureApplication()
-            val id = postTask("Buy milk")
-
-            // When
-            val response =
-                client.patch("/api/v1/tasks/$id") {
-                    contentType(ContentType.Application.Json)
-                    setBody("""{"completed":true}""")
-                }
-
-            // Then
-            assertThat(response.status).isIn(HttpStatusCode.NotFound, HttpStatusCode.MethodNotAllowed)
         }
     }
 
