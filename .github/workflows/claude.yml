@@ -38,6 +38,8 @@ jobs:
       - uses: anthropics/claude-code-action@v1
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          # Why: agent PRs are authored by claude[bot], which the action treats as untrusted (hooks off, ./mvnw denied). Only users with write access trigger this workflow.
+          restrict_untrusted_prs: 'false'
           plugin_marketplaces: |
             https://github.com/mattpocock/skills.git
             ${{ secrets.FACTORY_MARKETPLACE_URL }}
