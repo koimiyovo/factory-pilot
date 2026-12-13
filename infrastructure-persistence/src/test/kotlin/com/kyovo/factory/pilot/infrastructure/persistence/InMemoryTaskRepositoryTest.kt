@@ -3,8 +3,10 @@ package com.kyovo.factory.pilot.infrastructure.persistence
 import com.kyovo.factory.pilot.domain.model.task.Task
 import com.kyovo.factory.pilot.domain.model.task.TaskId
 import com.kyovo.factory.pilot.domain.model.task.TaskTitle
+import com.kyovo.factory.pilot.domain.model.task.Timestamp
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
+import java.time.Instant
 import java.util.UUID
 import java.util.concurrent.Executors
 
@@ -55,6 +57,6 @@ class InMemoryTaskRepositoryTest {
     }
 
     private fun aTask(title: String): Task {
-        return Task(TaskId(UUID.randomUUID()), TaskTitle(title), null, false)
+        return Task(TaskId(UUID.randomUUID()), TaskTitle(title), null, Timestamp(Instant.EPOCH), null)
     }
 }

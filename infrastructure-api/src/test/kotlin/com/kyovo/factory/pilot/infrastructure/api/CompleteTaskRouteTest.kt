@@ -13,7 +13,6 @@ import io.ktor.http.contentType
 import io.ktor.server.testing.ApplicationTestBuilder
 import io.ktor.server.testing.testApplication
 import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.boolean
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import org.assertj.core.api.Assertions.assertThat
@@ -36,7 +35,8 @@ class CompleteTaskRouteTest {
             val body = Json.parseToJsonElement(response.bodyAsText()).jsonObject
             assertThat(body.getValue("id").jsonPrimitive.content).isEqualTo(id)
             assertThat(body.getValue("title").jsonPrimitive.content).isEqualTo("Buy milk")
-            assertThat(body.getValue("completed").jsonPrimitive.boolean).isTrue()
+            assertThat(body.getValue("completedAt").jsonPrimitive.content).endsWith("Z")
+            assertThat(body).doesNotContainKey("completed")
         }
     }
 
@@ -53,7 +53,7 @@ class CompleteTaskRouteTest {
 
             // Then
             assertThat(response.status).isEqualTo(HttpStatusCode.OK)
-            assertThat(response.bodyAsText()).contains(""""completed":true""")
+            assertThat(response.bodyAsText()).contains(""""completedAt":"2""")
         }
     }
 
@@ -88,19 +88,18 @@ class CompleteTaskRouteTest {
     }
 
     @Test
-    fun `given a completed task when patching it again then the completed state is kept in the response`() {
+    fun `given a completed task when patching it again then the original completion time is kept`() {
         testApplication {
             // Given
             configureApplication()
             val id = postTask("Buy milk")
-            client.completeTask(id)
+            val first = completedAtOf(client.completeTask(id))
 
             // When
-            val response = client.completeTask(id)
+            val second = completedAtOf(client.completeTask(id))
 
             // Then
-            val body = Json.parseToJsonElement(response.bodyAsText()).jsonObject
-            assertThat(body.getValue("completed").jsonPrimitive.boolean).isTrue()
+            assertThat(second).isEqualTo(first)
         }
     }
 
@@ -165,6 +164,10 @@ class CompleteTaskRouteTest {
                 setBody("""{"title":"$title"}""")
             }
         return Json.parseToJsonElement(response.bodyAsText()).jsonObject.getValue("id").jsonPrimitive.content
+    }
+
+    private suspend fun completedAtOf(response: HttpResponse): String {
+        return Json.parseToJsonElement(response.bodyAsText()).jsonObject.getValue("completedAt").jsonPrimitive.content
     }
 
     private suspend fun HttpClient.completeTask(id: String): HttpResponse {

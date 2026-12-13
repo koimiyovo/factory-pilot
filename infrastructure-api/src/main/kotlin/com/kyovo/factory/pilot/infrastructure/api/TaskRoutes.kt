@@ -54,5 +54,11 @@ private fun taskIdOrNull(text: String?): TaskId? {
 }
 
 private fun Task.toResponse(): TaskResponse {
-    return TaskResponse(id.value.toString(), title.value, description?.value, completed)
+    return TaskResponse(
+        id.value.toString(),
+        title.value,
+        description?.value,
+        createdAt.value.toString(),
+        CompletionTimeResponse(completedAt?.value?.toString()),
+    )
 }

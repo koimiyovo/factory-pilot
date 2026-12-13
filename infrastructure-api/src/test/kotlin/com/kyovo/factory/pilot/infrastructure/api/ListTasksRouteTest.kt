@@ -11,7 +11,7 @@ import io.ktor.http.contentType
 import io.ktor.server.testing.ApplicationTestBuilder
 import io.ktor.server.testing.testApplication
 import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.boolean
+import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
@@ -47,7 +47,9 @@ class ListTasksRouteTest {
             // Then
             val tasks = Json.parseToJsonElement(response.bodyAsText()).jsonArray.map { it.jsonObject }
             assertThat(tasks.map { it.getValue("title").jsonPrimitive.content }).containsExactly("A", "B", "C")
-            assertThat(tasks.map { it.getValue("completed").jsonPrimitive.boolean }).containsOnly(false)
+            assertThat(tasks.map { it.getValue("completedAt") }).containsOnly(JsonNull)
+            assertThat(tasks.map { it.getValue("createdAt").jsonPrimitive.content }).hasSize(3).allSatisfy { assertThat(it).endsWith("Z") }
+            assertThat(tasks).allSatisfy { assertThat(it).doesNotContainKey("completed") }
             assertThat(tasks.map { it.getValue("id").jsonPrimitive.content }).doesNotHaveDuplicates().hasSize(3)
         }
     }

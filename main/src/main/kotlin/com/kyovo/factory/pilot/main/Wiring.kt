@@ -8,15 +8,17 @@ import com.kyovo.factory.pilot.infrastructure.api.ApiDependencies
 import com.kyovo.factory.pilot.infrastructure.persistence.InMemoryTaskRepository
 import com.kyovo.factory.pilot.infrastructure.system.ProcessHealthProbe
 import com.kyovo.factory.pilot.infrastructure.system.RandomTaskIdGenerator
+import com.kyovo.factory.pilot.infrastructure.system.SystemClock
 
 fun wiredDependencies(): ApiDependencies {
     val healthProbe = ProcessHealthProbe()
     val taskRepository = InMemoryTaskRepository()
     val taskIdGenerator = RandomTaskIdGenerator()
+    val clock = SystemClock()
     return ApiDependencies(
         CheckHealthService(healthProbe),
-        CreateTaskService(taskRepository, taskIdGenerator),
+        CreateTaskService(taskRepository, taskIdGenerator, clock),
         ListTasksService(taskRepository),
-        CompleteTaskService(taskRepository),
+        CompleteTaskService(taskRepository, clock),
     )
 }
