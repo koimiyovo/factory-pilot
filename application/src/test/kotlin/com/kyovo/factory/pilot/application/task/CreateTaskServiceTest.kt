@@ -1,6 +1,7 @@
 package com.kyovo.factory.pilot.application.task
 
 import com.kyovo.factory.pilot.domain.model.task.Task
+import com.kyovo.factory.pilot.domain.model.task.TaskDescription
 import com.kyovo.factory.pilot.domain.model.task.TaskId
 import com.kyovo.factory.pilot.domain.model.task.TaskTitle
 import com.kyovo.factory.pilot.domain.port.primary.CreateTaskCommand
@@ -18,10 +19,26 @@ class CreateTaskServiceTest {
         val service = CreateTaskService(repository) { id }
 
         // When
-        val task = service.execute(CreateTaskCommand(TaskTitle("Buy milk")))
+        val task = service.execute(CreateTaskCommand(TaskTitle("Buy milk"), null))
 
         // Then
-        assertThat(task).isEqualTo(Task(id, TaskTitle("Buy milk"), false))
+        assertThat(task).isEqualTo(Task(id, TaskTitle("Buy milk"), null, false))
+        assertThat(repository.saved).containsExactly(task)
+    }
+
+    @Test
+    fun `given a description when creating a task then it is saved with the description`() {
+        // Given
+        val repository = RecordingRepository()
+        val id = TaskId(UUID.randomUUID())
+        val service = CreateTaskService(repository) { id }
+        val description = TaskDescription("Two litres")
+
+        // When
+        val task = service.execute(CreateTaskCommand(TaskTitle("Buy milk"), description))
+
+        // Then
+        assertThat(task).isEqualTo(Task(id, TaskTitle("Buy milk"), description, false))
         assertThat(repository.saved).containsExactly(task)
     }
 

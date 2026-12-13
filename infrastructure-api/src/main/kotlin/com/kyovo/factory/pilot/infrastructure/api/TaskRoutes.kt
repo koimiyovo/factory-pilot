@@ -1,6 +1,7 @@
 package com.kyovo.factory.pilot.infrastructure.api
 
 import com.kyovo.factory.pilot.domain.model.task.Task
+import com.kyovo.factory.pilot.domain.model.task.TaskDescription
 import com.kyovo.factory.pilot.domain.model.task.TaskId
 import com.kyovo.factory.pilot.domain.model.task.TaskTitle
 import com.kyovo.factory.pilot.domain.port.primary.CompleteTaskCommand
@@ -21,12 +22,13 @@ import java.util.UUID
 
 fun Route.taskRoutes(createTask: CreateTaskUseCase, listTasks: ListTasksUseCase, completeTask: CompleteTaskUseCase) {
     post("/tasks") {
-        val title = call.receive<CreateTaskRequest>().title
+        val request = call.receive<CreateTaskRequest>()
+        val title = request.title
         if (title == null) {
             call.respondProblem(HttpStatusCode.BadRequest, "The title is required.")
             return@post
         }
-        val task = createTask.execute(CreateTaskCommand(TaskTitle(title)))
+        val task = createTask.execute(CreateTaskCommand(TaskTitle(title), request.description?.let { TaskDescription(it) }))
         call.response.header(HttpHeaders.Location, "${apiVersion(1)}/tasks/${task.id.value}")
         call.respond(HttpStatusCode.Created, task.toResponse())
     }
@@ -52,5 +54,5 @@ private fun taskIdOrNull(text: String?): TaskId? {
 }
 
 private fun Task.toResponse(): TaskResponse {
-    return TaskResponse(id.value.toString(), title.value, completed)
+    return TaskResponse(id.value.toString(), title.value, description?.value, completed)
 }
