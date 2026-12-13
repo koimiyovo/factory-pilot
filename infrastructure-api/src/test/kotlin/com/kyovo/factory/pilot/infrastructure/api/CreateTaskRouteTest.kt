@@ -13,7 +13,6 @@ import io.ktor.http.contentType
 import io.ktor.server.testing.ApplicationTestBuilder
 import io.ktor.server.testing.testApplication
 import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.boolean
 import kotlinx.serialization.json.jsonArray
@@ -97,7 +96,7 @@ class CreateTaskRouteTest {
     }
 
     @Test
-    fun `given no description when posting a task then the description is null`() {
+    fun `given no description when posting a task then the description is omitted`() {
         testApplication {
             // Given
             configureApplication()
@@ -107,7 +106,7 @@ class CreateTaskRouteTest {
 
             // Then
             assertThat(response.status).isEqualTo(HttpStatusCode.Created)
-            assertThat(bodyOf(response).getValue("description")).isEqualTo(JsonNull)
+            assertThat(bodyOf(response)).doesNotContainKey("description")
         }
     }
 
