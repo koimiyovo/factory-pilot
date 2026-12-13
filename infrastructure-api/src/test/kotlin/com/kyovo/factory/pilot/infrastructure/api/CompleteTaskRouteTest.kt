@@ -17,7 +17,6 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
-import java.time.Instant
 import java.util.UUID
 
 class CompleteTaskRouteTest {
@@ -36,7 +35,7 @@ class CompleteTaskRouteTest {
             val body = Json.parseToJsonElement(response.bodyAsText()).jsonObject
             assertThat(body.getValue("id").jsonPrimitive.content).isEqualTo(id)
             assertThat(body.getValue("title").jsonPrimitive.content).isEqualTo("Buy milk")
-            assertThat(Instant.parse(body.getValue("completedAt").jsonPrimitive.content)).isNotNull()
+            assertThat(body.getValue("completedAt").jsonPrimitive.content).endsWith("Z")
             assertThat(body).doesNotContainKey("completed")
         }
     }

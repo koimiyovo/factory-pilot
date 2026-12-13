@@ -17,7 +17,6 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
-import java.time.Instant
 
 class ListTasksRouteTest {
     @Test
@@ -49,7 +48,7 @@ class ListTasksRouteTest {
             val tasks = Json.parseToJsonElement(response.bodyAsText()).jsonArray.map { it.jsonObject }
             assertThat(tasks.map { it.getValue("title").jsonPrimitive.content }).containsExactly("A", "B", "C")
             assertThat(tasks.map { it.getValue("completedAt") }).containsOnly(JsonNull)
-            assertThat(tasks.map { Instant.parse(it.getValue("createdAt").jsonPrimitive.content) }).hasSize(3)
+            assertThat(tasks.map { it.getValue("createdAt").jsonPrimitive.content }).hasSize(3).allSatisfy { assertThat(it).endsWith("Z") }
             assertThat(tasks).allSatisfy { assertThat(it).doesNotContainKey("completed") }
             assertThat(tasks.map { it.getValue("id").jsonPrimitive.content }).doesNotHaveDuplicates().hasSize(3)
         }

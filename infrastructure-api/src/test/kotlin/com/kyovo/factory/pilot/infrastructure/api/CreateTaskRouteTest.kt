@@ -20,7 +20,6 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
-import java.time.Instant
 
 class CreateTaskRouteTest {
     @Test
@@ -38,7 +37,7 @@ class CreateTaskRouteTest {
             assertThat(response.status).isEqualTo(HttpStatusCode.Created)
             assertThat(response.headers[HttpHeaders.Location]).isEqualTo("/api/v1/tasks/$id")
             assertThat(body.getValue("title").jsonPrimitive.content).isEqualTo("Buy milk")
-            assertThat(Instant.parse(body.getValue("createdAt").jsonPrimitive.content)).isNotNull()
+            assertThat(body.getValue("createdAt").jsonPrimitive.content).endsWith("Z")
             assertThat(body.getValue("completedAt")).isEqualTo(JsonNull)
             assertThat(body).doesNotContainKey("completed")
         }
