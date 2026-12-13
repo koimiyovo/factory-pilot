@@ -13,13 +13,14 @@ import io.ktor.http.contentType
 import io.ktor.server.testing.ApplicationTestBuilder
 import io.ktor.server.testing.testApplication
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.boolean
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
+import java.time.Instant
 
 class CreateTaskRouteTest {
     @Test
@@ -37,7 +38,9 @@ class CreateTaskRouteTest {
             assertThat(response.status).isEqualTo(HttpStatusCode.Created)
             assertThat(response.headers[HttpHeaders.Location]).isEqualTo("/api/v1/tasks/$id")
             assertThat(body.getValue("title").jsonPrimitive.content).isEqualTo("Buy milk")
-            assertThat(body.getValue("completed").jsonPrimitive.boolean).isFalse()
+            assertThat(Instant.parse(body.getValue("createdAt").jsonPrimitive.content)).isNotNull()
+            assertThat(body.getValue("completedAt")).isEqualTo(JsonNull)
+            assertThat(body).doesNotContainKey("completed")
         }
     }
 

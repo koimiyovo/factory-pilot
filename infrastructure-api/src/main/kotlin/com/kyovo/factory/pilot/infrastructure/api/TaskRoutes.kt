@@ -18,6 +18,7 @@ import io.ktor.server.routing.Route
 import io.ktor.server.routing.get
 import io.ktor.server.routing.patch
 import io.ktor.server.routing.post
+import kotlinx.serialization.json.JsonPrimitive
 import java.util.UUID
 
 fun Route.taskRoutes(createTask: CreateTaskUseCase, listTasks: ListTasksUseCase, completeTask: CompleteTaskUseCase) {
@@ -54,5 +55,11 @@ private fun taskIdOrNull(text: String?): TaskId? {
 }
 
 private fun Task.toResponse(): TaskResponse {
-    return TaskResponse(id.value.toString(), title.value, description?.value, completed)
+    return TaskResponse(
+        id.value.toString(),
+        title.value,
+        description?.value,
+        createdAt.value.toString(),
+        JsonPrimitive(completedAt?.value?.toString()),
+    )
 }
