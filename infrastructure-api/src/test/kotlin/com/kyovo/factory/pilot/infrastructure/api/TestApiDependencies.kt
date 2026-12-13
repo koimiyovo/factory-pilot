@@ -7,6 +7,7 @@ import com.kyovo.factory.pilot.domain.model.task.TaskNotFoundException
 import com.kyovo.factory.pilot.domain.model.task.Timestamp
 import com.kyovo.factory.pilot.domain.port.primary.CompleteTaskUseCase
 import com.kyovo.factory.pilot.domain.port.primary.CreateTaskUseCase
+import com.kyovo.factory.pilot.domain.port.primary.UpdateTaskUseCase
 import java.time.Instant
 import java.util.*
 
@@ -17,6 +18,7 @@ fun apiDependenciesReporting(status: HealthStatus): ApiDependencies {
         createTaskWithRandomId(createdTasks),
         { createdTasks.toList() },
         completeTaskIn(createdTasks),
+        updateTaskIn(createdTasks),
     )
 }
 
@@ -37,5 +39,17 @@ fun completeTaskIn(createdTasks: MutableList<Task>): CompleteTaskUseCase {
         val completedTask = createdTasks[index].complete(Timestamp(Instant.now()))
         createdTasks[index] = completedTask
         completedTask
+    }
+}
+
+fun updateTaskIn(createdTasks: MutableList<Task>): UpdateTaskUseCase {
+    return UpdateTaskUseCase { command ->
+        val index = createdTasks.indexOfFirst { it.id == command.id }
+        if (index < 0) {
+            throw TaskNotFoundException(command.id)
+        }
+        val updatedTask = createdTasks[index].rewrite(command.title, command.description)
+        createdTasks[index] = updatedTask
+        updatedTask
     }
 }

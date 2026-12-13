@@ -9,6 +9,8 @@ import com.kyovo.factory.pilot.domain.port.primary.CompleteTaskUseCase
 import com.kyovo.factory.pilot.domain.port.primary.CreateTaskCommand
 import com.kyovo.factory.pilot.domain.port.primary.CreateTaskUseCase
 import com.kyovo.factory.pilot.domain.port.primary.ListTasksUseCase
+import com.kyovo.factory.pilot.domain.port.primary.UpdateTaskCommand
+import com.kyovo.factory.pilot.domain.port.primary.UpdateTaskUseCase
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.request.receive
@@ -20,7 +22,12 @@ import io.ktor.server.routing.post
 import io.ktor.server.routing.put
 import java.util.UUID
 
-fun Route.taskRoutes(createTask: CreateTaskUseCase, listTasks: ListTasksUseCase, completeTask: CompleteTaskUseCase) {
+fun Route.taskRoutes(
+    createTask: CreateTaskUseCase,
+    listTasks: ListTasksUseCase,
+    completeTask: CompleteTaskUseCase,
+    updateTask: UpdateTaskUseCase,
+) {
     post("/tasks") {
         val request = call.receive<CreateTaskRequest>()
         val title = request.title
@@ -34,6 +41,21 @@ fun Route.taskRoutes(createTask: CreateTaskUseCase, listTasks: ListTasksUseCase,
     }
     get("/tasks") {
         call.respond(listTasks.execute().map { it.toResponse() })
+    }
+    put("/tasks/{id}") {
+        val id = taskIdOrNull(call.parameters["id"])
+        if (id == null) {
+            call.respondProblem(HttpStatusCode.NotFound, "The requested task does not exist.")
+            return@put
+        }
+        val request = call.receive<UpdateTaskRequest>()
+        val title = request.title
+        if (title == null) {
+            call.respondProblem(HttpStatusCode.BadRequest, "The title is required.")
+            return@put
+        }
+        val command = UpdateTaskCommand(id, TaskTitle(title), request.description?.let { TaskDescription(it) })
+        call.respond(updateTask.execute(command).toResponse())
     }
     put("/tasks/{id}/completion") {
         val id = taskIdOrNull(call.parameters["id"])
