@@ -2,8 +2,8 @@ package com.kyovo.factory.pilot.infrastructure.api
 
 import com.kyovo.factory.pilot.domain.model.health.HealthStatus
 import io.ktor.client.HttpClient
-import io.ktor.client.request.patch
 import io.ktor.client.request.post
+import io.ktor.client.request.put
 import io.ktor.client.request.setBody
 import io.ktor.client.statement.HttpResponse
 import io.ktor.client.statement.bodyAsText
@@ -21,7 +21,7 @@ import java.util.UUID
 
 class CompleteTaskRouteTest {
     @Test
-    fun `given an uncompleted task when patching completed true then it answers ok with the completed task`() {
+    fun `given an uncompleted task when completing it then it answers ok with the completed task`() {
         testApplication {
             // Given
             configureApplication()
@@ -41,7 +41,7 @@ class CompleteTaskRouteTest {
     }
 
     @Test
-    fun `given a completed task when patching completed true again then it answers ok with the completed task`() {
+    fun `given a completed task when completing it again then it answers ok with the completed task`() {
         testApplication {
             // Given
             configureApplication()
@@ -58,7 +58,7 @@ class CompleteTaskRouteTest {
     }
 
     @Test
-    fun `given an unknown id when patching then it answers not found as problem json`() {
+    fun `given an unknown id when completing it then it answers not found as problem json`() {
         testApplication {
             // Given
             configureApplication()
@@ -73,7 +73,7 @@ class CompleteTaskRouteTest {
     }
 
     @Test
-    fun `given an id that is not a uuid when patching then it answers not found as problem json`() {
+    fun `given an id that is not a uuid when completing it then it answers not found as problem json`() {
         testApplication {
             // Given
             configureApplication()
@@ -88,7 +88,7 @@ class CompleteTaskRouteTest {
     }
 
     @Test
-    fun `given a completed task when patching it again then the original completion time is kept`() {
+    fun `given a completed task when completing it again then the original completion time is kept`() {
         testApplication {
             // Given
             configureApplication()
@@ -100,54 +100,6 @@ class CompleteTaskRouteTest {
 
             // Then
             assertThat(second).isEqualTo(first)
-        }
-    }
-
-    @Test
-    fun `given a task when patching completed false then it answers bad request as problem json`() {
-        testApplication {
-            // Given
-            configureApplication()
-            val id = postTask("Buy milk")
-
-            // When
-            val response = client.patchTask(id, """{"completed":false}""")
-
-            // Then
-            assertThat(response.status).isEqualTo(HttpStatusCode.BadRequest)
-            assertThat(response.contentType()?.withoutParameters()).isEqualTo(problemJson)
-        }
-    }
-
-    @Test
-    fun `given a task when patching completed null then it answers bad request as problem json`() {
-        testApplication {
-            // Given
-            configureApplication()
-            val id = postTask("Buy milk")
-
-            // When
-            val response = client.patchTask(id, """{"completed":null}""")
-
-            // Then
-            assertThat(response.status).isEqualTo(HttpStatusCode.BadRequest)
-            assertThat(response.contentType()?.withoutParameters()).isEqualTo(problemJson)
-        }
-    }
-
-    @Test
-    fun `given a task when patching an empty body then it answers bad request as problem json`() {
-        testApplication {
-            // Given
-            configureApplication()
-            val id = postTask("Buy milk")
-
-            // When
-            val response = client.patchTask(id, "{}")
-
-            // Then
-            assertThat(response.status).isEqualTo(HttpStatusCode.BadRequest)
-            assertThat(response.contentType()?.withoutParameters()).isEqualTo(problemJson)
         }
     }
 
@@ -171,13 +123,6 @@ class CompleteTaskRouteTest {
     }
 
     private suspend fun HttpClient.completeTask(id: String): HttpResponse {
-        return patchTask(id, """{"completed":true}""")
-    }
-
-    private suspend fun HttpClient.patchTask(id: String, body: String): HttpResponse {
-        return patch("/api/v1/tasks/$id") {
-            contentType(ContentType.Application.Json)
-            setBody(body)
-        }
+        return put("/api/v1/tasks/$id/completion")
     }
 }
