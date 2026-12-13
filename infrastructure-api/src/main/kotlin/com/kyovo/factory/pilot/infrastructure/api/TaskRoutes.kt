@@ -11,23 +11,18 @@ import com.kyovo.factory.pilot.domain.port.primary.CreateTaskUseCase
 import com.kyovo.factory.pilot.domain.port.primary.ListTasksUseCase
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
-import io.ktor.server.application.ApplicationCall
-import io.ktor.server.plugins.BadRequestException
 import io.ktor.server.request.receive
-import io.ktor.server.request.receiveText
 import io.ktor.server.response.header
 import io.ktor.server.response.respond
 import io.ktor.server.routing.Route
 import io.ktor.server.routing.get
 import io.ktor.server.routing.patch
 import io.ktor.server.routing.post
-import kotlinx.serialization.SerializationException
-import kotlinx.serialization.json.Json
 import java.util.UUID
 
 fun Route.taskRoutes(createTask: CreateTaskUseCase, listTasks: ListTasksUseCase, completeTask: CompleteTaskUseCase) {
     post("/tasks") {
-        val request = call.receiveCreateTaskRequest()
+        val request = call.receive<CreateTaskRequest>()
         val title = request.title
         if (title == null) {
             call.respondProblem(HttpStatusCode.BadRequest, "The title is required.")
@@ -51,16 +46,6 @@ fun Route.taskRoutes(createTask: CreateTaskUseCase, listTasks: ListTasksUseCase,
             return@patch
         }
         call.respond(completeTask.execute(CompleteTaskCommand(id)).toResponse())
-    }
-}
-
-private val lenientJson = Json { explicitNulls = false }
-
-private suspend fun ApplicationCall.receiveCreateTaskRequest(): CreateTaskRequest {
-    return try {
-        lenientJson.decodeFromString<CreateTaskRequest>(receiveText())
-    } catch (exception: SerializationException) {
-        throw BadRequestException("The request body is invalid.", exception)
     }
 }
 
