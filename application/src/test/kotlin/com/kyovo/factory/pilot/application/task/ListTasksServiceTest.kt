@@ -24,7 +24,7 @@ class ListTasksServiceTest {
     @Test
     fun `given stored tasks when listing then they are returned in the repository order`() {
         // Given
-        val stored = listOf("A", "B", "C").map { Task(TaskId(UUID.randomUUID()), TaskTitle(it), false) }
+        val stored = listOf("A", "B", "C").map { Task(TaskId(UUID.randomUUID()), TaskTitle(it), null, false) }
         val service = ListTasksService(RepositoryHolding(stored))
 
         // When

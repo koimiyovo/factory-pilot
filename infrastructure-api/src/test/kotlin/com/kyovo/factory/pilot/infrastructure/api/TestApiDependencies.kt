@@ -20,7 +20,7 @@ fun apiDependenciesReporting(status: HealthStatus): ApiDependencies {
 
 fun createTaskWithRandomId(createdTasks: MutableList<Task>): CreateTaskUseCase {
     return CreateTaskUseCase { command ->
-        val task = Task(TaskId(UUID.randomUUID()), command.title, false)
+        val task = Task(TaskId(UUID.randomUUID()), command.title, command.description, false)
         createdTasks.add(task)
         task
     }

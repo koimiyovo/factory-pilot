@@ -16,13 +16,13 @@ class CompleteTaskServiceTest {
     fun `given an uncompleted task when completing it then the completed task is saved and returned`() {
         // Given
         val id = TaskId(UUID.randomUUID())
-        val repository = StubRepository(Task(id, TaskTitle("Buy milk"), false))
+        val repository = StubRepository(Task(id, TaskTitle("Buy milk"), null, false))
 
         // When
         val task = CompleteTaskService(repository).execute(CompleteTaskCommand(id))
 
         // Then
-        assertThat(task).isEqualTo(Task(id, TaskTitle("Buy milk"), true))
+        assertThat(task).isEqualTo(Task(id, TaskTitle("Buy milk"), null, true))
         assertThat(repository.saved).containsExactly(task)
     }
 
@@ -30,7 +30,7 @@ class CompleteTaskServiceTest {
     fun `given a completed task when completing it again then it stays completed`() {
         // Given
         val id = TaskId(UUID.randomUUID())
-        val repository = StubRepository(Task(id, TaskTitle("Buy milk"), true))
+        val repository = StubRepository(Task(id, TaskTitle("Buy milk"), null, true))
 
         // When
         val task = CompleteTaskService(repository).execute(CompleteTaskCommand(id))
