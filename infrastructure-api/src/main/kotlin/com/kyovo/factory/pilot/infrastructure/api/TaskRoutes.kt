@@ -16,8 +16,8 @@ import io.ktor.server.response.header
 import io.ktor.server.response.respond
 import io.ktor.server.routing.Route
 import io.ktor.server.routing.get
-import io.ktor.server.routing.patch
 import io.ktor.server.routing.post
+import io.ktor.server.routing.put
 import java.util.UUID
 
 fun Route.taskRoutes(createTask: CreateTaskUseCase, listTasks: ListTasksUseCase, completeTask: CompleteTaskUseCase) {
@@ -35,15 +35,11 @@ fun Route.taskRoutes(createTask: CreateTaskUseCase, listTasks: ListTasksUseCase,
     get("/tasks") {
         call.respond(listTasks.execute().map { it.toResponse() })
     }
-    patch("/tasks/{id}") {
+    put("/tasks/{id}/completion") {
         val id = taskIdOrNull(call.parameters["id"])
         if (id == null) {
             call.respondProblem(HttpStatusCode.NotFound, "The requested task does not exist.")
-            return@patch
-        }
-        if (call.receive<CompleteTaskRequest>().completed != true) {
-            call.respondProblem(HttpStatusCode.BadRequest, "Only completed=true is supported.")
-            return@patch
+            return@put
         }
         call.respond(completeTask.execute(CompleteTaskCommand(id)).toResponse())
     }
