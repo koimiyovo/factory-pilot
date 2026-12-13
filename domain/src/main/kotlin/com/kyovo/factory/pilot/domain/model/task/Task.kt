@@ -13,4 +13,8 @@ data class Task(
         }
         return copy(completedAt = at)
     }
+
+    fun update(newTitle: TaskTitle, newDescription: TaskDescription?): Task {
+        return copy(title = newTitle, description = newDescription)
+    }
 }

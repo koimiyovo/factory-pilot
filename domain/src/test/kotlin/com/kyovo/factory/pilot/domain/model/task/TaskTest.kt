@@ -34,6 +34,18 @@ class TaskTest {
         assertThat(completedAgain.completedAt).isEqualTo(firstCompletion)
     }
 
+    @Test
+    fun `given a completed task when updating it then title and description change and the dates are kept`() {
+        // Given
+        val task = uncompletedTask().complete(firstCompletion)
+
+        // When
+        val updated = task.update(TaskTitle("Buy oat milk"), TaskDescription("Two liters"))
+
+        // Then
+        assertThat(updated).isEqualTo(task.copy(title = TaskTitle("Buy oat milk"), description = TaskDescription("Two liters")))
+    }
+
     private fun uncompletedTask(): Task {
         return Task(TaskId(UUID.randomUUID()), TaskTitle("Buy milk"), null, createdAt, null)
     }
