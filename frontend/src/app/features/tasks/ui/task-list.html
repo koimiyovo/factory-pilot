@@ -28,6 +28,7 @@
   heading="Nouvelle tâche"
   submitLabel="Créer"
   [isOpen]="isCreating()"
+  [isSubmitting]="isSubmitting()"
   [errorMessage]="creationError()"
   (submitted)="create($event)"
   (cancelled)="closeCreation()"

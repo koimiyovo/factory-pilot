@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/angular';
-import { NEVER, of, throwError } from 'rxjs';
+import { NEVER, of, Subject, throwError } from 'rxjs';
 import { FakeTaskGateway } from '../application/fake-task-gateway';
 import { TaskGateway } from '../application/task-gateway';
 import { Task } from '../domain/task';
@@ -262,5 +262,43 @@ describe('TaskList', () => {
       expect(document.querySelector('dialog')?.open).toBe(false);
     });
     expect(gateway.createdDrafts).toEqual([]);
+  });
+
+  it('given a creation in flight when I click create again then only one task is sent and create is disabled', async () => {
+    // Given
+    const gateway = new FakeTaskGateway([of([])], NEVER);
+    await renderWith(gateway);
+    await openCreationDialog();
+    fireEvent.input(screen.getByLabelText('Titre'), { target: { value: 'Once' } });
+    const create = screen.getByRole<HTMLButtonElement>('button', { name: 'Créer', hidden: true });
+
+    // When
+    create.click();
+    create.click();
+
+    // Then
+    expect(gateway.createdDrafts).toEqual([{ title: 'Once', description: null }]);
+    await vi.waitFor(() => {
+      expect(create.disabled).toBe(true);
+    });
+  });
+
+  it('given a creation in flight when I cancel then its late response does not refresh the list', async () => {
+    // Given
+    const response = new Subject<Task>();
+    const created = aTask({ id: 'late', title: 'Late' });
+    const gateway = new FakeTaskGateway([of([]), of([created])], response);
+    await renderWith(gateway);
+    await openCreationDialog();
+    fireEvent.input(screen.getByLabelText('Titre'), { target: { value: 'Late' } });
+    screen.getByRole('button', { name: 'Créer', hidden: true }).click();
+    screen.getByRole('button', { name: 'Annuler', hidden: true }).click();
+
+    // When
+    response.next(created);
+
+    // Then
+    expect(await screen.findByText('Aucune tâche')).toBeTruthy();
+    expect(screen.queryByText('Late')).toBeNull();
   });
 });

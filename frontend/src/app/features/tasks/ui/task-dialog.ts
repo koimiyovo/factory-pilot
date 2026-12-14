@@ -20,6 +20,7 @@ export class TaskDialog {
   readonly submitLabel = input.required<string>();
   readonly errorMessage = input.required<string | null>();
   readonly isOpen = input.required<boolean>();
+  readonly isSubmitting = input.required<boolean>();
   readonly submitted = output<TaskDraft>();
   readonly cancelled = output();
 

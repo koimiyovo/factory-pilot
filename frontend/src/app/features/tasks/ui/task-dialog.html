@@ -14,6 +14,6 @@
       <p role="alert">{{ errorMessage() }}</p>
     }
     <button type="button" (click)="cancelled.emit()">Annuler</button>
-    <button type="submit" [disabled]="hasNoTitle()">{{ submitLabel() }}</button>
+    <button type="submit" [disabled]="hasNoTitle() || isSubmitting()">{{ submitLabel() }}</button>
   </form>
 </dialog>
