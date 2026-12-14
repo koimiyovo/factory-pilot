@@ -2,7 +2,7 @@
   <h1 class="text-2xl font-semibold">Tâches</h1>
   <button
     type="button"
-    class="rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+    class="cursor-pointer rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
     (click)="openCreation()"
   >
     Nouvelle tâche
@@ -15,7 +15,7 @@
     <p role="alert" class="mb-3 text-red-700">Le chargement des tâches a échoué.</p>
     <button
       type="button"
-      class="rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-medium hover:bg-slate-50"
+      class="cursor-pointer rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-medium hover:bg-slate-50"
       (click)="retry()"
     >
       Réessayer
@@ -31,7 +31,7 @@
 } @else {
   <ul class="divide-y divide-slate-200 rounded-md border border-slate-200 bg-white shadow-sm">
     @for (task of tasks(); track task.id) {
-      <li class="flex items-center gap-3 px-4 py-3 hover:bg-slate-50">
+      <li class="flex cursor-pointer items-center gap-3 px-4 py-3 hover:bg-slate-50">
         <div class="min-w-0 flex-1">
           <p class="font-medium">{{ task.title }}</p>
           @if (task.description !== null) {

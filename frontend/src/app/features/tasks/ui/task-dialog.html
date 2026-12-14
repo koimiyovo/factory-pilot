@@ -37,14 +37,14 @@
     <div class="flex justify-end gap-2">
       <button
         type="button"
-        class="rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-medium hover:bg-slate-50"
+        class="cursor-pointer rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-medium hover:bg-slate-50"
         (click)="cancelled.emit()"
       >
         Annuler
       </button>
       <button
         type="submit"
-        class="rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-500 disabled:cursor-not-allowed disabled:opacity-50"
+        class="cursor-pointer rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-500 disabled:cursor-not-allowed disabled:opacity-50"
         [disabled]="hasNoTitle() || isSubmitting()"
       >
         {{ submitLabel() }}

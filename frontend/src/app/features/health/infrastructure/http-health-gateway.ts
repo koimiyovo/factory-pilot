@@ -1,9 +1,9 @@
-import {HttpClient} from '@angular/common/http';
-import {inject, Injectable} from '@angular/core';
-import {map, Observable} from 'rxjs';
-import {HealthResponse} from '../../../../generated/api';
-import {HealthGateway} from '../application/health-gateway';
-import {HealthStatus} from '../domain/health-status';
+import { HttpClient } from '@angular/common/http';
+import { inject, Injectable } from '@angular/core';
+import { map, Observable } from 'rxjs';
+import { HealthResponse } from '../../../../generated/api';
+import { HealthGateway } from '../application/health-gateway';
+import { HealthStatus } from '../domain/health-status';
 
 @Injectable()
 export class HttpHealthGateway extends HealthGateway {
