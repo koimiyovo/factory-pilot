@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+cd "$(dirname "$0")/.."
+
+if ! git diff --cached --name-only --diff-filter=ACMR -- frontend/ | grep -q .; then
+    exit 0
+fi
+
+if [[ ! -x frontend/node/node || ! -d frontend/node_modules ]]; then
+    echo "pre-commit: run ./mvnw verify once: it installs Node and the frontend packages that the hook needs."
+    exit 1
+fi
+
+export PATH="$PWD/frontend/node:$PATH"
+cd frontend
+
+if [[ ! -d src/generated/api ]]; then
+    npm run --silent generate:api
+fi
+
+echo "pre-commit: ESLint and Prettier on the staged frontend files"
+if ! npx --no-install lint-staged; then
+    echo
+    echo "pre-commit: frontend check failed. Fix the ESLint findings, format with ./mvnw -pl frontend frontend:npm -Dfrontend.npm.arguments="run format", then commit again."
+    exit 1
+fi

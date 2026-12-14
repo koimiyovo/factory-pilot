@@ -47,6 +47,7 @@ jobs:
             mattpocock-skills@mattpocock
             factory-core@software-factory
             kotlin-factory@software-factory
+            angular-factory@software-factory
           claude_args: |
             --max-turns 60
             --append-system-prompt "On a pull request opened by the agent, the git hooks are off. Start the first line of every commit message with the current branch in brackets and a space, for example [feature/42-create-task] Reject a blank title (run git branch --show-current to get it). CI rejects any other commit message."
