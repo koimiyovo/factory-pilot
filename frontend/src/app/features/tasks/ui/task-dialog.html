@@ -3,11 +3,22 @@
     <h2 id="task-dialog-heading">{{ heading() }}</h2>
     <label>
       Titre
-      <input type="text" name="title" [value]="title()" (input)="updateTitle($event)" />
+      <input
+        #titleInput
+        type="text"
+        name="title"
+        [value]="title()"
+        (input)="title.set(titleInput.value)"
+      />
     </label>
     <label>
       Description
-      <textarea name="description" [value]="description()" (input)="updateDescription($event)">
+      <textarea
+        #descriptionInput
+        name="description"
+        [value]="description()"
+        (input)="description.set(descriptionInput.value)"
+      >
       </textarea>
     </label>
     @if (errorMessage() !== null) {

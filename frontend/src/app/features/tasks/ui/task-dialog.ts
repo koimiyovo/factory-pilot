@@ -52,14 +52,6 @@ export class TaskDialog {
     return this.title().trim() === '';
   }
 
-  protected updateTitle(event: Event): void {
-    this.title.set((event.target as HTMLInputElement).value);
-  }
-
-  protected updateDescription(event: Event): void {
-    this.description.set((event.target as HTMLTextAreaElement).value);
-  }
-
   private synchronizeDialog(shouldBeOpen: boolean): void {
     const dialog = this.dialog().nativeElement;
     if (shouldBeOpen && !dialog.open) {
