@@ -16,19 +16,20 @@ import java.util.UUID
 
 class UpdateTaskServiceTest {
     private val createdAt = Timestamp(Instant.parse("2026-01-02T03:04:05Z"))
+    private val updateTime = Timestamp(Instant.parse("2026-01-04T00:00:00Z"))
     private val completedAt = Timestamp(Instant.parse("2026-01-03T00:00:00Z"))
 
     @Test
-    fun `given a completed task when updating it then the new text is saved and the dates are kept`() {
+    fun `given a completed task when updating it then the new text and update time are saved and the other dates are kept`() {
         // Given
         val id = TaskId(UUID.randomUUID())
-        val repository = StubRepository(Task(id, TaskTitle("Buy milk"), TaskDescription("Old"), createdAt, completedAt))
+        val repository = StubRepository(Task(id, TaskTitle("Buy milk"), TaskDescription("Old"), createdAt, createdAt, completedAt))
 
         // When
-        val task = UpdateTaskService(repository).execute(UpdateTaskCommand(id, TaskTitle("Buy bread"), null))
+        val task = UpdateTaskService(repository, { updateTime }).execute(UpdateTaskCommand(id, TaskTitle("Buy bread"), null))
 
         // Then
-        assertThat(task).isEqualTo(Task(id, TaskTitle("Buy bread"), null, createdAt, completedAt))
+        assertThat(task).isEqualTo(Task(id, TaskTitle("Buy bread"), null, createdAt, updateTime, completedAt))
         assertThat(repository.saved).containsExactly(task)
     }
 
@@ -36,8 +37,8 @@ class UpdateTaskServiceTest {
     fun `given the same update twice when updating then the result is identical`() {
         // Given
         val id = TaskId(UUID.randomUUID())
-        val repository = StubRepository(Task(id, TaskTitle("Buy milk"), null, createdAt, null))
-        val service = UpdateTaskService(repository)
+        val repository = StubRepository(Task(id, TaskTitle("Buy milk"), null, createdAt, createdAt, null))
+        val service = UpdateTaskService(repository, { updateTime })
         val command = UpdateTaskCommand(id, TaskTitle("Buy bread"), TaskDescription("Whole grain"))
 
         // When
@@ -49,9 +50,23 @@ class UpdateTaskServiceTest {
     }
 
     @Test
+    fun `given the same text as the task when updating then the update time still changes`() {
+        // Given
+        val id = TaskId(UUID.randomUUID())
+        val repository = StubRepository(Task(id, TaskTitle("Buy milk"), null, createdAt, createdAt, null))
+
+        // When
+        val task = UpdateTaskService(repository, { updateTime }).execute(UpdateTaskCommand(id, TaskTitle("Buy milk"), null))
+
+        // Then
+        assertThat(task.updatedAt).isEqualTo(updateTime)
+    }
+
+    @Test
     fun `given an unknown id when updating then the task is not found`() {
         // Given
-        val service = UpdateTaskService(StubRepository(null))
+        val repository = StubRepository(null)
+        val service = UpdateTaskService(repository, { updateTime })
 
         val command = UpdateTaskCommand(TaskId(UUID.randomUUID()), TaskTitle("Buy bread"), null)
 
@@ -61,6 +76,7 @@ class UpdateTaskServiceTest {
         // Then
         assertThatThrownBy { update() }
             .isInstanceOf(TaskNotFoundException::class.java)
+        assertThat(repository.saved).isEmpty()
     }
 
     private class StubRepository(private val existing: Task?) : TaskRepository {

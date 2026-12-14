@@ -77,6 +77,7 @@ private fun Task.toResponse(): TaskResponse {
         title.value,
         description?.value,
         createdAt.value.toString(),
+        updatedAt.value.toString(),
         CompletionTimeResponse(completedAt?.value?.toString()),
     )
 }

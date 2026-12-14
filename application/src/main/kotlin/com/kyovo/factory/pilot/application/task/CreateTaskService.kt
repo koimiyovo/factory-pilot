@@ -10,7 +10,8 @@ import com.kyovo.factory.pilot.domain.port.secondary.TaskRepository
 class CreateTaskService(private val repository: TaskRepository, private val idGenerator: TaskIdGenerator, private val clock: Clock) :
     CreateTaskUseCase {
     override fun execute(command: CreateTaskCommand): Task {
-        val task = Task(idGenerator.nextId(), command.title, command.description, clock.now(), null)
+        val createdAt = clock.now()
+        val task = Task(idGenerator.nextId(), command.title, command.description, createdAt, createdAt, null)
         repository.save(task)
         return task
     }

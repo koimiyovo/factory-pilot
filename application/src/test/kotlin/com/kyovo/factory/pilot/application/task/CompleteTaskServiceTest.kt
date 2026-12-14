@@ -21,13 +21,13 @@ class CompleteTaskServiceTest {
     fun `given an uncompleted task when completing it then it is saved and returned completed at the clock time`() {
         // Given
         val id = TaskId(UUID.randomUUID())
-        val repository = StubRepository(Task(id, TaskTitle("Buy milk"), null, createdAt, null))
+        val repository = StubRepository(Task(id, TaskTitle("Buy milk"), null, createdAt, createdAt, null))
 
         // When
         val task = CompleteTaskService(repository) { completionTime }.execute(CompleteTaskCommand(id))
 
         // Then
-        assertThat(task).isEqualTo(Task(id, TaskTitle("Buy milk"), null, createdAt, completionTime))
+        assertThat(task).isEqualTo(Task(id, TaskTitle("Buy milk"), null, createdAt, createdAt, completionTime))
         assertThat(repository.saved).containsExactly(task)
     }
 
@@ -35,7 +35,7 @@ class CompleteTaskServiceTest {
     fun `given a completed task when completing it again then the original completion time is kept`() {
         // Given
         val id = TaskId(UUID.randomUUID())
-        val repository = StubRepository(Task(id, TaskTitle("Buy milk"), null, createdAt, completionTime))
+        val repository = StubRepository(Task(id, TaskTitle("Buy milk"), null, createdAt, createdAt, completionTime))
         val laterTime = Timestamp(Instant.parse("2026-02-01T00:00:00Z"))
 
         // When

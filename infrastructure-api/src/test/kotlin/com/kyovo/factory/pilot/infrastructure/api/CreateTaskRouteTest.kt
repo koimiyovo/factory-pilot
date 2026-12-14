@@ -38,6 +38,7 @@ class CreateTaskRouteTest {
             assertThat(response.headers[HttpHeaders.Location]).isEqualTo("/api/v1/tasks/$id")
             assertThat(body.getValue("title").jsonPrimitive.content).isEqualTo("Buy milk")
             assertThat(body.getValue("createdAt").jsonPrimitive.content).endsWith("Z")
+            assertThat(body.getValue("updatedAt")).isEqualTo(body.getValue("createdAt"))
             assertThat(body.getValue("completedAt")).isEqualTo(JsonNull)
             assertThat(body).doesNotContainKey("completed")
         }

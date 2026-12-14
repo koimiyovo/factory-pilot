@@ -24,7 +24,8 @@ fun apiDependenciesReporting(status: HealthStatus): ApiDependencies {
 
 fun createTaskWithRandomId(createdTasks: MutableList<Task>): CreateTaskUseCase {
     return CreateTaskUseCase { command ->
-        val task = Task(TaskId(UUID.randomUUID()), command.title, command.description, Timestamp(Instant.now()), null)
+        val createdAt = Timestamp(Instant.now())
+        val task = Task(TaskId(UUID.randomUUID()), command.title, command.description, createdAt, createdAt, null)
         createdTasks.add(task)
         task
     }
@@ -48,7 +49,7 @@ fun updateTaskIn(createdTasks: MutableList<Task>): UpdateTaskUseCase {
         if (index < 0) {
             throw TaskNotFoundException(command.id)
         }
-        val updatedTask = createdTasks[index].update(command.title, command.description)
+        val updatedTask = createdTasks[index].update(command.title, command.description, Timestamp(Instant.now()))
         createdTasks[index] = updatedTask
         updatedTask
     }

@@ -21,6 +21,7 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
+import java.time.Instant
 import java.util.UUID
 
 class UpdateTaskRouteTest {
@@ -189,7 +190,7 @@ class UpdateTaskRouteTest {
     }
 
     @Test
-    fun `given the same put twice when sending the second then the response is identical`() {
+    fun `given the same put twice when sending the second then only the update time may differ`() {
         testApplication {
             // Given
             configureApplication()
@@ -200,8 +201,48 @@ class UpdateTaskRouteTest {
             val second = client.updateTask(id, """{"title":"Buy bread","description":"Whole grain"}""").bodyAsText()
 
             // Then
-            assertThat(second).isEqualTo(first)
+            assertThat(withoutUpdatedAt(second)).isEqualTo(withoutUpdatedAt(first))
         }
+    }
+
+    @Test
+    fun `given a task when putting then updatedAt is refreshed in the response and in the list`() {
+        testApplication {
+            // Given
+            configureApplication()
+            val id = postTask("""{"title":"Buy milk"}""")
+            val created = Json.parseToJsonElement(client.get("/api/v1/tasks").bodyAsText()).jsonArray.single().jsonObject
+            assertThat(created.getValue("updatedAt")).isEqualTo(created.getValue("createdAt"))
+
+            // When
+            val body = parse(client.updateTask(id, """{"title":"Buy milk"}"""))
+
+            // Then
+            val updatedAt = Instant.parse(body.getValue("updatedAt").jsonPrimitive.content)
+            assertThat(updatedAt).isAfterOrEqualTo(Instant.parse(created.getValue("createdAt").jsonPrimitive.content))
+            val listed = Json.parseToJsonElement(client.get("/api/v1/tasks").bodyAsText()).jsonArray.single().jsonObject
+            assertThat(listed.getValue("updatedAt")).isEqualTo(body.getValue("updatedAt"))
+        }
+    }
+
+    @Test
+    fun `given a task when completing it after a put then updatedAt is unchanged`() {
+        testApplication {
+            // Given
+            configureApplication()
+            val id = postTask("""{"title":"Buy milk"}""")
+            val updated = parse(client.updateTask(id, """{"title":"Buy bread"}"""))
+
+            // When
+            val completed = parse(client.put("/api/v1/tasks/$id/completion"))
+
+            // Then
+            assertThat(completed.getValue("updatedAt")).isEqualTo(updated.getValue("updatedAt"))
+        }
+    }
+
+    private fun withoutUpdatedAt(json: String): JsonObject {
+        return JsonObject(Json.parseToJsonElement(json).jsonObject - "updatedAt")
     }
 
     private suspend fun ApplicationTestBuilder.assertUnchanged() {
