@@ -46,7 +46,8 @@ jobs:
           plugins: |
             mattpocock-skills@mattpocock
             factory-core@software-factory
-            kotlin-factory@software-factory
+            kotlin-core@software-factory
+            kotlin-api-factory@software-factory
             angular-factory@software-factory
           claude_args: |
             --max-turns 60
