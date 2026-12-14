@@ -6,4 +6,5 @@ export abstract class TaskGateway {
   abstract listTasks(): Observable<readonly Task[]>;
   abstract createTask(draft: TaskDraft): Observable<Task>;
   abstract updateTask(id: string, draft: TaskDraft): Observable<Task>;
+  abstract deleteTask(id: string): Observable<void>;
 }
