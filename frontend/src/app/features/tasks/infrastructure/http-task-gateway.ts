@@ -35,15 +35,28 @@ export class HttpTaskGateway extends TaskGateway {
       map(toTask),
       catchError((error: unknown) => {
         return throwError(() => {
-          return updateFailure(error);
+          return taskFailure(error, 'La modification de la tâche a échoué.');
+        });
+      }),
+    );
+  }
+
+  override deleteTask(id: string): Observable<void> {
+    return this.http.delete<null>(`/api/v1/tasks/${encodeURIComponent(id)}`).pipe(
+      map(() => {
+        return undefined;
+      }),
+      catchError((error: unknown) => {
+        return throwError(() => {
+          return taskFailure(error, 'La suppression de la tâche a échoué.');
         });
       }),
     );
   }
 }
 
-function updateFailure(error: unknown): Error {
-  const detail = errorDetail(error, 'La modification de la tâche a échoué.');
+function taskFailure(error: unknown, fallback: string): Error {
+  const detail = errorDetail(error, fallback);
   if (error instanceof HttpErrorResponse && error.status === 404) {
     return new TaskNotFoundError(detail);
   }

@@ -27,6 +27,7 @@ export class TaskDialog {
   readonly isSubmitting = input.required<boolean>();
   readonly submitted = output<TaskDraft>();
   readonly cancelled = output();
+  readonly deletionRequested = output();
 
   protected readonly title = signal('');
   protected readonly description = signal('');

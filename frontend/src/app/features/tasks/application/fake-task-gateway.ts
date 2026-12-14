@@ -6,12 +6,14 @@ import { TaskGateway } from './task-gateway';
 export class FakeTaskGateway extends TaskGateway {
   readonly createdDrafts: TaskDraft[] = [];
   readonly updates: { readonly id: string; readonly draft: TaskDraft }[] = [];
+  readonly deletedIds: string[] = [];
   private readonly remainingResponses: Observable<readonly Task[]>[];
 
   constructor(
     responses: readonly Observable<readonly Task[]>[],
     private readonly creation: Observable<Task>,
     private readonly update: Observable<Task>,
+    private readonly deletion: Observable<void>,
   ) {
     super();
     this.remainingResponses = [...responses];
@@ -36,5 +38,10 @@ export class FakeTaskGateway extends TaskGateway {
   updateTask(id: string, draft: TaskDraft): Observable<Task> {
     this.updates.push({ id, draft });
     return this.update;
+  }
+
+  deleteTask(id: string): Observable<void> {
+    this.deletedIds.push(id);
+    return this.deletion;
   }
 }

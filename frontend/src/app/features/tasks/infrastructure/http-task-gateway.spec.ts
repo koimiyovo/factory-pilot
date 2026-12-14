@@ -165,4 +165,36 @@ describe('HttpTaskGateway', () => {
     // Then
     await expect(updated).rejects.toThrow('Le serveur est injoignable.');
   });
+
+  it('given an id when deleting a task then it is deleted at /api/v1/tasks/{id}', async () => {
+    // When
+    const deleted = firstValueFrom(gateway.deleteTask('a'), { defaultValue: undefined });
+    const request = http.expectOne('/api/v1/tasks/a');
+    request.flush(null, { status: 204, statusText: 'No Content' });
+
+    // Then
+    await deleted;
+    expect(request.request.method).toBe('DELETE');
+  });
+
+  it('given a 404 problem when deleting a task then a task not found error carries its detail', async () => {
+    // When
+    const deleted = firstValueFrom(gateway.deleteTask('a'));
+    http
+      .expectOne('/api/v1/tasks/a')
+      .flush({ detail: 'Task a not found' }, { status: 404, statusText: 'Not Found' });
+
+    // Then
+    await expect(deleted).rejects.toBeInstanceOf(TaskNotFoundError);
+    await expect(deleted).rejects.toThrow('Task a not found');
+  });
+
+  it('given a network failure when deleting a task then the error says the server is unreachable', async () => {
+    // When
+    const deleted = firstValueFrom(gateway.deleteTask('a'));
+    http.expectOne('/api/v1/tasks/a').error(new ProgressEvent('error'));
+
+    // Then
+    await expect(deleted).rejects.toThrow('Le serveur est injoignable.');
+  });
 });

@@ -6,12 +6,13 @@ import { newestFirst } from '../domain/newest-first';
 import { Task } from '../domain/task';
 import { TaskNotFoundError } from '../domain/task-not-found-error';
 import { TaskDraft } from '../domain/task-draft';
+import { DeleteConfirmation } from './delete-confirmation';
 import { TaskDialog } from './task-dialog';
 
 @Component({
   selector: 'app-task-list',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TaskDialog],
+  imports: [TaskDialog, DeleteConfirmation],
   templateUrl: './task-list.html',
 })
 export class TaskList {
@@ -39,6 +40,11 @@ export class TaskList {
   protected readonly submissionError = signal<string | null>(null);
   private readonly submissionAbandoned = new Subject<void>();
 
+  protected readonly taskToDelete = signal<Task | null>(null);
+  protected readonly isDeleting = signal(false);
+  protected readonly deletionError = signal<string | null>(null);
+  private readonly deletionAbandoned = new Subject<void>();
+
   protected openCreation(): void {
     this.submissionError.set(null);
     this.isCreating.set(true);
@@ -47,12 +53,6 @@ export class TaskList {
   protected openEdition(task: Task): void {
     this.submissionError.set(null);
     this.editedTask.set(task);
-  }
-
-  protected closeDialog(): void {
-    this.submissionAbandoned.next();
-    this.isCreating.set(false);
-    this.editedTask.set(null);
   }
 
   protected submit(draft: TaskDraft): void {
@@ -90,6 +90,58 @@ export class TaskList {
 
   private onSubmissionFailed(error: Error): void {
     this.submissionError.set(error.message);
+    if (error instanceof TaskNotFoundError) {
+      this.loadedTasks.reload();
+    }
+  }
+
+  protected requestDeletion(task: Task | null): void {
+    if (task === null) {
+      return;
+    }
+    this.deletionError.set(null);
+    this.taskToDelete.set(task);
+  }
+
+  protected cancelDeletion(): void {
+    this.deletionAbandoned.next();
+    this.taskToDelete.set(null);
+  }
+
+  protected confirmDeletion(task: Task): void {
+    if (this.isDeleting()) {
+      return;
+    }
+    this.deletionError.set(null);
+    this.isDeleting.set(true);
+    this.gateway
+      .deleteTask(task.id)
+      .pipe(
+        takeUntil(this.deletionAbandoned),
+        finalize(() => {
+          this.isDeleting.set(false);
+        }),
+      )
+      .subscribe({
+        next: () => {
+          this.taskToDelete.set(null);
+          this.closeDialog();
+          this.loadedTasks.reload();
+        },
+        error: (error: Error) => {
+          this.onDeletionFailed(error);
+        },
+      });
+  }
+
+  protected closeDialog(): void {
+    this.submissionAbandoned.next();
+    this.isCreating.set(false);
+    this.editedTask.set(null);
+  }
+
+  private onDeletionFailed(error: Error): void {
+    this.deletionError.set(error.message);
     if (error instanceof TaskNotFoundError) {
       this.loadedTasks.reload();
     }
