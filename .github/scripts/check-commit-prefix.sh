@@ -1,6 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+if [[ "$BRANCH" == dependabot/* ]]; then
+    echo "Dependabot branch: its commit messages cannot carry the branch name, so the prefix check is skipped."
+    exit 0
+fi
+
 prefix="[$BRANCH] "
 failed=0
 page=1
