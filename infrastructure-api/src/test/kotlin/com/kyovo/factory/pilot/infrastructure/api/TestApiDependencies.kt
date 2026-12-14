@@ -7,6 +7,7 @@ import com.kyovo.factory.pilot.domain.model.task.TaskNotFoundException
 import com.kyovo.factory.pilot.domain.model.task.Timestamp
 import com.kyovo.factory.pilot.domain.port.primary.CompleteTaskUseCase
 import com.kyovo.factory.pilot.domain.port.primary.CreateTaskUseCase
+import com.kyovo.factory.pilot.domain.port.primary.DeleteTaskUseCase
 import com.kyovo.factory.pilot.domain.port.primary.UpdateTaskUseCase
 import java.time.Instant
 import java.util.*
@@ -23,6 +24,7 @@ fun apiDependenciesReportingAt(status: HealthStatus, now: () -> Instant): ApiDep
         { createdTasks.toList() },
         completeTaskIn(createdTasks, now),
         updateTaskIn(createdTasks, now),
+        deleteTaskIn(createdTasks),
     )
 }
 
@@ -56,5 +58,13 @@ fun updateTaskIn(createdTasks: MutableList<Task>, now: () -> Instant): UpdateTas
         val updatedTask = createdTasks[index].update(command.title, command.description, Timestamp(now()))
         createdTasks[index] = updatedTask
         updatedTask
+    }
+}
+
+fun deleteTaskIn(createdTasks: MutableList<Task>): DeleteTaskUseCase {
+    return DeleteTaskUseCase { command ->
+        if (!createdTasks.removeIf { it.id == command.id }) {
+            throw TaskNotFoundException(command.id)
+        }
     }
 }

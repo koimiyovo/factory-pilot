@@ -9,4 +9,6 @@ interface TaskRepository {
     fun findAll(): List<Task>
 
     fun findById(id: TaskId): Task?
+
+    fun delete(id: TaskId)
 }

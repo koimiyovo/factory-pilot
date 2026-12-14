@@ -93,5 +93,9 @@ class UpdateTaskServiceTest {
         override fun findById(id: TaskId): Task? {
             return existing
         }
+
+        override fun delete(id: TaskId) {
+            throw UnsupportedOperationException()
+        }
     }
 }

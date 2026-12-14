@@ -8,6 +8,8 @@ import com.kyovo.factory.pilot.domain.port.primary.CompleteTaskCommand
 import com.kyovo.factory.pilot.domain.port.primary.CompleteTaskUseCase
 import com.kyovo.factory.pilot.domain.port.primary.CreateTaskCommand
 import com.kyovo.factory.pilot.domain.port.primary.CreateTaskUseCase
+import com.kyovo.factory.pilot.domain.port.primary.DeleteTaskCommand
+import com.kyovo.factory.pilot.domain.port.primary.DeleteTaskUseCase
 import com.kyovo.factory.pilot.domain.port.primary.ListTasksUseCase
 import com.kyovo.factory.pilot.domain.port.primary.UpdateTaskCommand
 import com.kyovo.factory.pilot.domain.port.primary.UpdateTaskUseCase
@@ -17,6 +19,7 @@ import io.ktor.server.request.receive
 import io.ktor.server.response.header
 import io.ktor.server.response.respond
 import io.ktor.server.routing.Route
+import io.ktor.server.routing.delete
 import io.ktor.server.routing.get
 import io.ktor.server.routing.post
 import io.ktor.server.routing.put
@@ -27,6 +30,7 @@ fun Route.taskRoutes(
     listTasks: ListTasksUseCase,
     completeTask: CompleteTaskUseCase,
     updateTask: UpdateTaskUseCase,
+    deleteTask: DeleteTaskUseCase,
 ) {
     post("/tasks") {
         val request = call.receive<CreateTaskRequest>()
@@ -57,6 +61,11 @@ fun Route.taskRoutes(
         val command = UpdateTaskCommand(id, TaskTitle(title), request.description?.let { TaskDescription(it) })
         call.respond(updateTask.execute(command).toResponse())
     }
+    deleteTaskRoute(deleteTask)
+    completeTaskRoute(completeTask)
+}
+
+private fun Route.completeTaskRoute(completeTask: CompleteTaskUseCase) {
     put("/tasks/{id}/completion") {
         val id = taskIdOrNull(call.parameters["id"])
         if (id == null) {
@@ -64,6 +73,18 @@ fun Route.taskRoutes(
             return@put
         }
         call.respond(completeTask.execute(CompleteTaskCommand(id)).toResponse())
+    }
+}
+
+private fun Route.deleteTaskRoute(deleteTask: DeleteTaskUseCase) {
+    delete("/tasks/{id}") {
+        val id = taskIdOrNull(call.parameters["id"])
+        if (id == null) {
+            call.respondProblem(HttpStatusCode.NotFound, "The requested task does not exist.")
+            return@delete
+        }
+        deleteTask.execute(DeleteTaskCommand(id))
+        call.respond(HttpStatusCode.NoContent)
     }
 }
 

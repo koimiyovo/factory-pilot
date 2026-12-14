@@ -42,6 +42,22 @@ class InMemoryTaskRepositoryTest {
     }
 
     @Test
+    fun `given several tasks when deleting one then only the others remain and deleting again changes nothing`() {
+        // Given
+        val repository = InMemoryTaskRepository()
+        val tasks = (1..3).map { aTask("task $it") }
+        tasks.forEach { repository.save(it) }
+
+        // When
+        repository.delete(tasks[1].id)
+        repository.delete(tasks[1].id)
+
+        // Then
+        assertThat(repository.findAll()).containsExactly(tasks[0], tasks[2])
+        assertThat(repository.findById(tasks[1].id)).isNull()
+    }
+
+    @Test
     fun `given concurrent saves when finding all then no task is lost or duplicated`() {
         // Given
         val repository = InMemoryTaskRepository()
