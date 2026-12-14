@@ -1,16 +1,12 @@
 import { render, screen } from '@testing-library/angular';
-import { of } from 'rxjs';
 import { App } from './app';
+import { FakeHealthGateway } from './features/health/application/fake-health-gateway';
 import { HealthGateway } from './features/health/application/health-gateway';
 
 describe('App', () => {
   it('given a reachable service when the app renders then it shows the service status', async () => {
     // Given
-    const gateway: HealthGateway = {
-      currentStatus: () => {
-        return of('UP' as const);
-      },
-    };
+    const gateway = new FakeHealthGateway('UP');
 
     // When
     await render(App, { providers: [{ provide: HealthGateway, useValue: gateway }] });

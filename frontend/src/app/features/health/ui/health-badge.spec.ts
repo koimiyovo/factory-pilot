@@ -1,13 +1,12 @@
 import { render, screen } from '@testing-library/angular';
-import { of } from 'rxjs';
+import { FakeHealthGateway } from '../application/fake-health-gateway';
 import { HealthGateway } from '../application/health-gateway';
-import { HealthStatus } from '../domain/health-status';
 import { HealthBadge } from './health-badge';
 
 describe('HealthBadge', () => {
   it('given the service is up when the badge renders then it says the service is up', async () => {
     // Given
-    const gateway = gatewayReporting('UP');
+    const gateway = new FakeHealthGateway('UP');
 
     // When
     await render(HealthBadge, { providers: [{ provide: HealthGateway, useValue: gateway }] });
@@ -18,7 +17,7 @@ describe('HealthBadge', () => {
 
   it('given the service is down when the badge renders then it says the service is down', async () => {
     // Given
-    const gateway = gatewayReporting('DOWN');
+    const gateway = new FakeHealthGateway('DOWN');
 
     // When
     await render(HealthBadge, { providers: [{ provide: HealthGateway, useValue: gateway }] });
@@ -27,11 +26,3 @@ describe('HealthBadge', () => {
     expect(screen.getByRole('status').textContent).toBe('Service down');
   });
 });
-
-function gatewayReporting(status: HealthStatus): HealthGateway {
-  return {
-    currentStatus: () => {
-      return of(status);
-    },
-  };
-}
