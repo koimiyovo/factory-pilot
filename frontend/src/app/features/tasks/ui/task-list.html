@@ -31,30 +31,37 @@
 } @else {
   <ul class="divide-y divide-slate-200 rounded-md border border-slate-200 bg-white shadow-sm">
     @for (task of tasks(); track task.id) {
-      <li class="flex cursor-pointer items-center gap-3 px-4 py-3 hover:bg-slate-50">
-        <div class="min-w-0 flex-1">
-          <p class="font-medium">{{ task.title }}</p>
-          @if (task.description !== null) {
-            <p class="truncate text-sm text-slate-500">{{ task.description }}</p>
+      <li class="hover:bg-slate-50">
+        <button
+          type="button"
+          class="flex w-full cursor-pointer items-center gap-3 px-4 py-3 text-left focus-visible:outline-2 focus-visible:outline-indigo-600"
+          (click)="openEdition(task)"
+        >
+          <span class="min-w-0 flex-1">
+            <span class="block font-medium">{{ task.title }}</span>
+            @if (task.description !== null) {
+              <span class="block truncate text-sm text-slate-500">{{ task.description }}</span>
+            }
+          </span>
+          @if (task.completedAt !== null) {
+            <span
+              class="shrink-0 rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-medium text-emerald-800"
+              >terminée</span
+            >
           }
-        </div>
-        @if (task.completedAt !== null) {
-          <span
-            class="shrink-0 rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-medium text-emerald-800"
-            >terminée</span
-          >
-        }
+        </button>
       </li>
     }
   </ul>
 }
 
 <app-task-dialog
-  heading="Nouvelle tâche"
-  submitLabel="Créer"
-  [isOpen]="isCreating()"
+  [heading]="editedTask() === null ? 'Nouvelle tâche' : 'Modifier la tâche'"
+  [submitLabel]="editedTask() === null ? 'Créer' : 'Enregistrer'"
+  [task]="editedTask()"
+  [isOpen]="isDialogOpen()"
   [isSubmitting]="isSubmitting()"
-  [errorMessage]="creationError()"
-  (submitted)="create($event)"
-  (cancelled)="closeCreation()"
+  [errorMessage]="submissionError()"
+  (submitted)="submit($event)"
+  (cancelled)="closeDialog()"
 />

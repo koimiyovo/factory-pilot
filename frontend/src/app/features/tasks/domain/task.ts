@@ -3,5 +3,6 @@ export interface Task {
   readonly title: string;
   readonly description: string | null;
   readonly createdAt: Date;
+  readonly updatedAt: Date;
   readonly completedAt: Date | null;
 }
