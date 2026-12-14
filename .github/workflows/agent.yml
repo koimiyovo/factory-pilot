@@ -47,6 +47,7 @@ jobs:
             mattpocock-skills@mattpocock
             factory-core@software-factory
             kotlin-factory@software-factory
+            angular-factory@software-factory
           prompt: |
             Implement GitHub issue #${{ github.event.issue.number }} in ${{ github.repository }}.
             Follow the factory-core:implement-ticket skill from start to finish.

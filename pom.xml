@@ -15,6 +15,7 @@
         <module>infrastructure-api</module>
         <module>infrastructure-persistence</module>
         <module>infrastructure-system</module>
+        <module>frontend</module>
         <module>main</module>
         <module>architecture-tests</module>
     </modules>
