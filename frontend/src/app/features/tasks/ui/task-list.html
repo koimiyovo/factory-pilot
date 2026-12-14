@@ -1,23 +1,48 @@
-<button type="button" (click)="openCreation()">Nouvelle tâche</button>
+<header class="mb-6 flex items-center justify-between">
+  <h1 class="text-2xl font-semibold">Tâches</h1>
+  <button
+    type="button"
+    class="rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+    (click)="openCreation()"
+  >
+    Nouvelle tâche
+  </button>
+</header>
 @if (isLoading()) {
-  <p role="status">Chargement…</p>
+  <p role="status" class="py-12 text-center text-slate-500">Chargement…</p>
 } @else if (hasFailed()) {
-  <p role="alert">Le chargement des tâches a échoué.</p>
-  <button type="button" (click)="retry()">Réessayer</button>
+  <div class="rounded-md border border-red-200 bg-red-50 p-4 text-center">
+    <p role="alert" class="mb-3 text-red-700">Le chargement des tâches a échoué.</p>
+    <button
+      type="button"
+      class="rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-medium hover:bg-slate-50"
+      (click)="retry()"
+    >
+      Réessayer
+    </button>
+  </div>
 } @else if (tasks().length === 0) {
-  <p role="status">Aucune tâche</p>
+  <p
+    role="status"
+    class="rounded-md border border-dashed border-slate-300 py-12 text-center text-slate-500"
+  >
+    Aucune tâche
+  </p>
 } @else {
-  <ul>
+  <ul class="divide-y divide-slate-200 rounded-md border border-slate-200 bg-white shadow-sm">
     @for (task of tasks(); track task.id) {
-      <li class="flex gap-2">
+      <li class="flex items-center gap-3 px-4 py-3 hover:bg-slate-50">
         <div class="min-w-0 flex-1">
-          <p>{{ task.title }}</p>
+          <p class="font-medium">{{ task.title }}</p>
           @if (task.description !== null) {
-            <p class="truncate">{{ task.description }}</p>
+            <p class="truncate text-sm text-slate-500">{{ task.description }}</p>
           }
         </div>
         @if (task.completedAt !== null) {
-          <span>terminée</span>
+          <span
+            class="shrink-0 rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-medium text-emerald-800"
+            >terminée</span
+          >
         }
       </li>
     }

@@ -5,7 +5,7 @@ import { HealthGateway } from '../application/health-gateway';
 @Component({
   selector: 'app-health-badge',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `<p role="status">{{ label() }}</p>`,
+  template: `<p role="status" class="mb-6 text-right text-xs text-slate-500">{{ label() }}</p>`,
 })
 export class HealthBadge {
   private readonly status = toSignal(inject(HealthGateway).currentStatus());

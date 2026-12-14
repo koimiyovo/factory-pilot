@@ -1,30 +1,54 @@
-<dialog #dialog aria-labelledby="task-dialog-heading" (cancel)="cancel($event)">
-  <form (submit)="$event.preventDefault(); submit()">
-    <h2 id="task-dialog-heading">{{ heading() }}</h2>
-    <label>
+<dialog
+  #dialog
+  aria-labelledby="task-dialog-heading"
+  class="m-auto w-full max-w-md rounded-lg p-0 shadow-xl backdrop:bg-slate-900/50"
+  (cancel)="cancel($event)"
+>
+  <form class="flex flex-col gap-4 p-6" (submit)="$event.preventDefault(); submit()">
+    <h2 id="task-dialog-heading" class="text-lg font-semibold">{{ heading() }}</h2>
+    <label class="flex flex-col gap-1 text-sm font-medium">
       Titre
       <input
         #titleInput
         type="text"
         name="title"
+        class="rounded-md border border-slate-300 px-3 py-2 font-normal focus-visible:outline-2 focus-visible:outline-indigo-600"
         [value]="title()"
         (input)="title.set(titleInput.value)"
       />
     </label>
-    <label>
+    <label class="flex flex-col gap-1 text-sm font-medium">
       Description
       <textarea
         #descriptionInput
         name="description"
+        rows="4"
+        class="rounded-md border border-slate-300 px-3 py-2 font-normal focus-visible:outline-2 focus-visible:outline-indigo-600"
         [value]="description()"
         (input)="description.set(descriptionInput.value)"
       >
       </textarea>
     </label>
     @if (errorMessage() !== null) {
-      <p role="alert">{{ errorMessage() }}</p>
+      <p role="alert" class="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">
+        {{ errorMessage() }}
+      </p>
     }
-    <button type="button" (click)="cancelled.emit()">Annuler</button>
-    <button type="submit" [disabled]="hasNoTitle() || isSubmitting()">{{ submitLabel() }}</button>
+    <div class="flex justify-end gap-2">
+      <button
+        type="button"
+        class="rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-medium hover:bg-slate-50"
+        (click)="cancelled.emit()"
+      >
+        Annuler
+      </button>
+      <button
+        type="submit"
+        class="rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-500 disabled:cursor-not-allowed disabled:opacity-50"
+        [disabled]="hasNoTitle() || isSubmitting()"
+      >
+        {{ submitLabel() }}
+      </button>
+    </div>
   </form>
 </dialog>
