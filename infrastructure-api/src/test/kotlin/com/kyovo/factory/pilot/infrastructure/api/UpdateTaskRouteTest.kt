@@ -209,17 +209,20 @@ class UpdateTaskRouteTest {
     fun `given a task when putting then updatedAt is refreshed in the response and in the list`() {
         testApplication {
             // Given
-            configureApplication()
+            val creationInstant = Instant.parse("2026-01-01T00:00:00Z")
+            val updateInstant = Instant.parse("2026-01-02T00:00:00Z")
+            val instants = ArrayDeque(listOf(creationInstant, updateInstant))
+            configureApplicationAt { instants.removeFirst() }
             val id = postTask("""{"title":"Buy milk"}""")
             val created = Json.parseToJsonElement(client.get("/api/v1/tasks").bodyAsText()).jsonArray.single().jsonObject
-            assertThat(created.getValue("updatedAt")).isEqualTo(created.getValue("createdAt"))
+            assertThat(created.getValue("updatedAt").jsonPrimitive.content).isEqualTo(creationInstant.toString())
 
             // When
             val body = parse(client.updateTask(id, """{"title":"Buy milk"}"""))
 
             // Then
-            val updatedAt = Instant.parse(body.getValue("updatedAt").jsonPrimitive.content)
-            assertThat(updatedAt).isAfterOrEqualTo(Instant.parse(created.getValue("createdAt").jsonPrimitive.content))
+            assertThat(body.getValue("updatedAt").jsonPrimitive.content).isEqualTo(updateInstant.toString())
+            assertThat(body.getValue("createdAt").jsonPrimitive.content).isEqualTo(creationInstant.toString())
             val listed = Json.parseToJsonElement(client.get("/api/v1/tasks").bodyAsText()).jsonArray.single().jsonObject
             assertThat(listed.getValue("updatedAt")).isEqualTo(body.getValue("updatedAt"))
         }
@@ -249,11 +252,16 @@ class UpdateTaskRouteTest {
         val listed = Json.parseToJsonElement(client.get("/api/v1/tasks").bodyAsText()).jsonArray.single().jsonObject
         assertThat(listed.getValue("title").jsonPrimitive.content).isEqualTo("Buy milk")
         assertThat(listed.getValue("description").jsonPrimitive.content).isEqualTo("Semi-skimmed")
+        assertThat(listed.getValue("updatedAt")).isEqualTo(listed.getValue("createdAt"))
     }
 
     private fun ApplicationTestBuilder.configureApplication() {
+        configureApplicationAt { Instant.now() }
+    }
+
+    private fun ApplicationTestBuilder.configureApplicationAt(now: () -> Instant) {
         application {
-            configureApi(apiDependenciesReporting(HealthStatus.UP))
+            configureApi(apiDependenciesReportingAt(HealthStatus.UP, now))
         }
     }
 
