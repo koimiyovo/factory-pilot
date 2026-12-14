@@ -31,7 +31,7 @@ export class HttpTaskGateway extends TaskGateway {
   }
 
   override updateTask(id: string, draft: TaskDraft): Observable<Task> {
-    return this.http.put<TaskResponse>(`/api/v1/tasks/${id}`, draft).pipe(
+    return this.http.put<TaskResponse>(`/api/v1/tasks/${encodeURIComponent(id)}`, draft).pipe(
       map(toTask),
       catchError((error: unknown) => {
         return throwError(() => {

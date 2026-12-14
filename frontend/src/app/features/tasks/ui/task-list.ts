@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
-import { finalize, Subject, takeUntil } from 'rxjs';
+import { finalize, Observable, Subject, takeUntil } from 'rxjs';
 import { TaskGateway } from '../application/task-gateway';
 import { newestFirst } from '../domain/newest-first';
 import { Task } from '../domain/task';
@@ -59,9 +59,7 @@ export class TaskList {
     if (this.isSubmitting()) {
       return;
     }
-    const edited = this.editedTask();
-    const saving =
-      edited === null ? this.gateway.createTask(draft) : this.gateway.updateTask(edited.id, draft);
+    const saving = this.savingFor(draft);
     this.submissionError.set(null);
     this.isSubmitting.set(true);
     saving
@@ -78,12 +76,23 @@ export class TaskList {
           this.loadedTasks.reload();
         },
         error: (error: Error) => {
-          this.submissionError.set(error.message);
-          if (error instanceof TaskNotFoundError) {
-            this.loadedTasks.reload();
-          }
+          this.onSubmissionFailed(error);
         },
       });
+  }
+
+  private savingFor(draft: TaskDraft): Observable<Task> {
+    const edited = this.editedTask();
+    return edited === null
+      ? this.gateway.createTask(draft)
+      : this.gateway.updateTask(edited.id, draft);
+  }
+
+  private onSubmissionFailed(error: Error): void {
+    this.submissionError.set(error.message);
+    if (error instanceof TaskNotFoundError) {
+      this.loadedTasks.reload();
+    }
   }
 
   protected retry(): void {
