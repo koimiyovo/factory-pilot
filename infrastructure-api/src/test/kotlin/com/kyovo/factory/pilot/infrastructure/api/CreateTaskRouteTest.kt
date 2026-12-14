@@ -35,7 +35,7 @@ class CreateTaskRouteTest {
             val body = bodyOf(response)
             val id = body.getValue("id").jsonPrimitive.content
             assertThat(response.status).isEqualTo(HttpStatusCode.Created)
-            assertThat(response.headers[HttpHeaders.Location]).isEqualTo("/api/v1/tasks/$id")
+            assertThat(response.headers[HttpHeaders.Location]).isEqualTo(taskPath(id))
             assertThat(body.getValue("title").jsonPrimitive.content).isEqualTo("Buy milk")
             assertThat(body.getValue("createdAt").jsonPrimitive.content).endsWith("Z")
             assertThat(body.getValue("updatedAt")).isEqualTo(body.getValue("createdAt"))
@@ -121,7 +121,7 @@ class CreateTaskRouteTest {
 
             // When
             val response = postTask("""{"title":"Buy milk","description":"Two litres"}""")
-            val listed = Json.parseToJsonElement(client.get("/api/v1/tasks").bodyAsText()).jsonArray
+            val listed = Json.parseToJsonElement(client.get(TASKS_PATH).bodyAsText()).jsonArray
 
             // Then
             assertThat(response.status).isEqualTo(HttpStatusCode.Created)
@@ -154,7 +154,7 @@ class CreateTaskRouteTest {
 
                 // When
                 val response = postTask("""{"title":"Buy milk","description":$invalidDescription}""")
-                val listed = Json.parseToJsonElement(client.get("/api/v1/tasks").bodyAsText()).jsonArray
+                val listed = Json.parseToJsonElement(client.get(TASKS_PATH).bodyAsText()).jsonArray
 
                 // Then
                 assertThat(response.status).isEqualTo(HttpStatusCode.BadRequest)
@@ -171,7 +171,7 @@ class CreateTaskRouteTest {
     }
 
     private suspend fun ApplicationTestBuilder.postTask(body: String): HttpResponse {
-        return client.post("/api/v1/tasks") {
+        return client.post(TASKS_PATH) {
             contentType(ContentType.Application.Json)
             setBody(body)
         }

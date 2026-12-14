@@ -26,7 +26,7 @@ class ListTasksRouteTest {
             configureApplication()
 
             // When
-            val response = client.get("/api/v1/tasks")
+            val response = client.get(TASKS_PATH)
 
             // Then
             assertThat(response.status).isEqualTo(HttpStatusCode.OK)
@@ -42,7 +42,7 @@ class ListTasksRouteTest {
             listOf("A", "B", "C").forEach { postTask(it) }
 
             // When
-            val response = client.get("/api/v1/tasks")
+            val response = client.get(TASKS_PATH)
 
             // Then
             val tasks = Json.parseToJsonElement(response.bodyAsText()).jsonArray.map { it.jsonObject }
@@ -61,7 +61,7 @@ class ListTasksRouteTest {
     }
 
     private suspend fun ApplicationTestBuilder.postTask(title: String) {
-        client.post("/api/v1/tasks") {
+        client.post(TASKS_PATH) {
             contentType(ContentType.Application.Json)
             setBody("""{"title":"$title"}""")
         }
