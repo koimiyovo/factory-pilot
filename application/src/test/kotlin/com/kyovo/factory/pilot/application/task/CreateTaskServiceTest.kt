@@ -60,5 +60,9 @@ class CreateTaskServiceTest {
         override fun findById(id: TaskId): Task? {
             return saved.firstOrNull { it.id == id }
         }
+
+        override fun delete(id: TaskId) {
+            throw UnsupportedOperationException()
+        }
     }
 }

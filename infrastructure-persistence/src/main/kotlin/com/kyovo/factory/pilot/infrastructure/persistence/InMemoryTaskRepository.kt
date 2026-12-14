@@ -21,4 +21,9 @@ class InMemoryTaskRepository : TaskRepository {
     override fun findById(id: TaskId): Task? {
         return tasks[id]
     }
+
+    @Synchronized
+    override fun delete(id: TaskId) {
+        tasks.remove(id)
+    }
 }

@@ -50,5 +50,9 @@ class ListTasksServiceTest {
         override fun findById(id: TaskId): Task? {
             throw UnsupportedOperationException()
         }
+
+        override fun delete(id: TaskId) {
+            throw UnsupportedOperationException()
+        }
     }
 }
