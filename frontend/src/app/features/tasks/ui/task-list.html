@@ -1,3 +1,4 @@
+<button type="button" (click)="openCreation()">Nouvelle tâche</button>
 @if (isLoading()) {
   <p role="status">Chargement…</p>
 } @else if (hasFailed()) {
@@ -22,3 +23,12 @@
     }
   </ul>
 }
+
+<app-task-dialog
+  heading="Nouvelle tâche"
+  submitLabel="Créer"
+  [isOpen]="isCreating()"
+  [errorMessage]="creationError()"
+  (submitted)="create($event)"
+  (cancelled)="closeCreation()"
+/>
