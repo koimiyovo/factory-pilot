@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { TaskGateway } from '../application/task-gateway';
+import { newestFirst } from '../domain/newest-first';
 import { Task } from '../domain/task';
 
 @Component({
@@ -21,11 +22,7 @@ export class TaskList {
     return this.loadedTasks.status() === 'error';
   });
   protected readonly tasks = computed(() => {
-    return [...(this.loadedTasks.hasValue() ? this.loadedTasks.value() : [])].sort(
-      (first, second) => {
-        return second.createdAt.getTime() - first.createdAt.getTime();
-      },
-    );
+    return newestFirst(this.loadedTasks.hasValue() ? this.loadedTasks.value() : []);
   });
 
   protected retry(): void {
