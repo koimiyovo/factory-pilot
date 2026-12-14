@@ -1,0 +1,24 @@
+@if (isLoading()) {
+  <p role="status">Chargement…</p>
+} @else if (hasFailed()) {
+  <p role="alert">Le chargement des tâches a échoué.</p>
+  <button type="button" (click)="retry()">Réessayer</button>
+} @else if (tasks().length === 0) {
+  <p role="status">Aucune tâche</p>
+} @else {
+  <ul>
+    @for (task of tasks(); track task.id) {
+      <li class="flex gap-2">
+        <div class="min-w-0 flex-1">
+          <p>{{ task.title }}</p>
+          @if (task.description !== null) {
+            <p class="truncate">{{ task.description }}</p>
+          }
+        </div>
+        @if (task.completedAt !== null) {
+          <span>terminée</span>
+        }
+      </li>
+    }
+  </ul>
+}
