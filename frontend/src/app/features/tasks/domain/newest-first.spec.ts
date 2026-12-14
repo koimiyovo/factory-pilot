@@ -7,6 +7,7 @@ function taskCreatedAt(id: string, createdAt: string): Task {
     title: id,
     description: null,
     createdAt: new Date(createdAt),
+    updatedAt: new Date(createdAt),
     completedAt: null,
   };
 }

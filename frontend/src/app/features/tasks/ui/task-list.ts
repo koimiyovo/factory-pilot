@@ -4,6 +4,7 @@ import { finalize, Subject, takeUntil } from 'rxjs';
 import { TaskGateway } from '../application/task-gateway';
 import { newestFirst } from '../domain/newest-first';
 import { Task } from '../domain/task';
+import { TaskNotFoundError } from '../domain/task-not-found-error';
 import { TaskDraft } from '../domain/task-draft';
 import { TaskDialog } from './task-dialog';
 
@@ -30,30 +31,42 @@ export class TaskList {
   });
 
   protected readonly isCreating = signal(false);
+  protected readonly editedTask = signal<Task | null>(null);
+  protected readonly isDialogOpen = computed(() => {
+    return this.isCreating() || this.editedTask() !== null;
+  });
   protected readonly isSubmitting = signal(false);
-  protected readonly creationError = signal<string | null>(null);
-  private readonly creationAbandoned = new Subject<void>();
+  protected readonly submissionError = signal<string | null>(null);
+  private readonly submissionAbandoned = new Subject<void>();
 
   protected openCreation(): void {
-    this.creationError.set(null);
+    this.submissionError.set(null);
     this.isCreating.set(true);
   }
 
-  protected closeCreation(): void {
-    this.creationAbandoned.next();
-    this.isCreating.set(false);
+  protected openEdition(task: Task): void {
+    this.submissionError.set(null);
+    this.editedTask.set(task);
   }
 
-  protected create(draft: TaskDraft): void {
+  protected closeDialog(): void {
+    this.submissionAbandoned.next();
+    this.isCreating.set(false);
+    this.editedTask.set(null);
+  }
+
+  protected submit(draft: TaskDraft): void {
     if (this.isSubmitting()) {
       return;
     }
-    this.creationError.set(null);
+    const edited = this.editedTask();
+    const saving =
+      edited === null ? this.gateway.createTask(draft) : this.gateway.updateTask(edited.id, draft);
+    this.submissionError.set(null);
     this.isSubmitting.set(true);
-    this.gateway
-      .createTask(draft)
+    saving
       .pipe(
-        takeUntil(this.creationAbandoned),
+        takeUntil(this.submissionAbandoned),
         finalize(() => {
           this.isSubmitting.set(false);
         }),
@@ -61,10 +74,14 @@ export class TaskList {
       .subscribe({
         next: () => {
           this.isCreating.set(false);
+          this.editedTask.set(null);
           this.loadedTasks.reload();
         },
         error: (error: Error) => {
-          this.creationError.set(error.message);
+          this.submissionError.set(error.message);
+          if (error instanceof TaskNotFoundError) {
+            this.loadedTasks.reload();
+          }
         },
       });
   }

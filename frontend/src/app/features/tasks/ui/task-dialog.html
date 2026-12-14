@@ -1,11 +1,11 @@
 <dialog
   #dialog
-  aria-labelledby="task-dialog-heading"
+  [attr.aria-label]="heading()"
   class="m-auto w-full max-w-md rounded-lg p-0 shadow-xl backdrop:bg-slate-900/50"
   (cancel)="cancel($event)"
 >
   <form class="flex flex-col gap-4 p-6" (submit)="$event.preventDefault(); submit()">
-    <h2 id="task-dialog-heading" class="text-lg font-semibold">{{ heading() }}</h2>
+    <h2 class="text-lg font-semibold">{{ heading() }}</h2>
     <label class="flex flex-col gap-1 text-sm font-medium">
       Titre
       <input
@@ -29,6 +29,23 @@
       >
       </textarea>
     </label>
+    @let shownTask = task();
+    @if (shownTask !== null) {
+      <dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm text-slate-600">
+        <dt class="font-medium">Créée le</dt>
+        <dd>{{ shownTask.createdAt | date: 'dd/MM/yyyy HH:mm' }}</dd>
+        <dt class="font-medium">Mise à jour le</dt>
+        <dd>{{ shownTask.updatedAt | date: 'dd/MM/yyyy HH:mm' }}</dd>
+        <dt class="font-medium">Terminée le</dt>
+        <dd>
+          {{
+            shownTask.completedAt === null
+              ? '—'
+              : (shownTask.completedAt | date: 'dd/MM/yyyy HH:mm')
+          }}
+        </dd>
+      </dl>
+    }
     @if (errorMessage() !== null) {
       <p role="alert" class="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">
         {{ errorMessage() }}

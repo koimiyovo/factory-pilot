@@ -3,6 +3,7 @@ import { NEVER, of, Subject, throwError } from 'rxjs';
 import { FakeTaskGateway } from '../application/fake-task-gateway';
 import { TaskGateway } from '../application/task-gateway';
 import { Task } from '../domain/task';
+import { TaskNotFoundError } from '../domain/task-not-found-error';
 import { TaskList } from './task-list';
 
 function aTask(overrides: Partial<Task>): Task {
@@ -11,6 +12,7 @@ function aTask(overrides: Partial<Task>): Task {
     title: 'Title',
     description: null,
     createdAt: new Date('2026-01-01T00:00:00Z'),
+    updatedAt: new Date('2026-01-01T00:00:00Z'),
     completedAt: null,
     ...overrides,
   };
@@ -52,6 +54,13 @@ async function openCreationDialog(): Promise<void> {
   });
 }
 
+async function openEditionDialog(title: string): Promise<void> {
+  screen.getByRole('button', { name: new RegExp(title) }).click();
+  await vi.waitFor(() => {
+    expect(document.querySelector('dialog')?.open).toBe(true);
+  });
+}
+
 async function renderWith(gateway: FakeTaskGateway): Promise<void> {
   await render(TaskList, { providers: [{ provide: TaskGateway, useValue: gateway }] });
 }
@@ -83,7 +92,7 @@ describe('TaskList', () => {
     });
 
     // When
-    await renderWith(new FakeTaskGateway([of([older, newer])], NEVER));
+    await renderWith(new FakeTaskGateway([of([older, newer])], NEVER, NEVER));
 
     // Then
     const items = screen.getAllByRole('listitem');
@@ -97,7 +106,7 @@ describe('TaskList', () => {
     const task = aTask({ description: 'A very long description' });
 
     // When
-    await renderWith(new FakeTaskGateway([of([task])], NEVER));
+    await renderWith(new FakeTaskGateway([of([task])], NEVER, NEVER));
 
     // Then
     expect(screen.getByText('A very long description').classList).toContain('truncate');
@@ -108,10 +117,10 @@ describe('TaskList', () => {
     const task = aTask({ title: 'Only title', description: null });
 
     // When
-    await renderWith(new FakeTaskGateway([of([task])], NEVER));
+    await renderWith(new FakeTaskGateway([of([task])], NEVER, NEVER));
 
     // Then
-    expect(screen.getByRole('listitem').querySelectorAll('p').length).toBe(1);
+    expect(screen.getByRole('listitem').textContent.trim()).toBe('Only title');
   });
 
   it('given a completed task when the row renders then the done indicator is visible', async () => {
@@ -119,7 +128,7 @@ describe('TaskList', () => {
     const task = aTask({ completedAt: new Date('2026-01-02') });
 
     // When
-    await renderWith(new FakeTaskGateway([of([task])], NEVER));
+    await renderWith(new FakeTaskGateway([of([task])], NEVER, NEVER));
 
     // Then
     expect(screen.getByText('terminée')).toBeTruthy();
@@ -130,7 +139,7 @@ describe('TaskList', () => {
     const task = aTask({ completedAt: null });
 
     // When
-    await renderWith(new FakeTaskGateway([of([task])], NEVER));
+    await renderWith(new FakeTaskGateway([of([task])], NEVER, NEVER));
 
     // Then
     expect(screen.queryByText('terminée')).toBeNull();
@@ -138,7 +147,7 @@ describe('TaskList', () => {
 
   it('given the list is being fetched when the screen renders then loading is visible', async () => {
     // Given
-    const gateway = new FakeTaskGateway([NEVER], NEVER);
+    const gateway = new FakeTaskGateway([NEVER], NEVER, NEVER);
 
     // When
     await renderWith(gateway);
@@ -149,7 +158,7 @@ describe('TaskList', () => {
 
   it('given no tasks when the screen renders then the empty message is visible', async () => {
     // Given
-    const gateway = new FakeTaskGateway([of([])], NEVER);
+    const gateway = new FakeTaskGateway([of([])], NEVER, NEVER);
 
     // When
     await renderWith(gateway);
@@ -168,6 +177,7 @@ describe('TaskList', () => {
         of([aTask({ title: 'Back' })]),
       ],
       NEVER,
+      NEVER,
     );
     await renderWith(gateway);
     expect(screen.getByRole('alert')).toBeTruthy();
@@ -181,7 +191,7 @@ describe('TaskList', () => {
 
   it('given the home screen when I click new task then an empty creation dialog opens', async () => {
     // Given
-    await renderWith(new FakeTaskGateway([of([aTask({})])], NEVER));
+    await renderWith(new FakeTaskGateway([of([aTask({})])], NEVER, NEVER));
     expect(document.querySelector('dialog')?.open).toBe(false);
 
     // When
@@ -196,7 +206,7 @@ describe('TaskList', () => {
 
   it('given an empty list when the screen renders then the creation button is available', async () => {
     // Given
-    const gateway = new FakeTaskGateway([of([])], NEVER);
+    const gateway = new FakeTaskGateway([of([])], NEVER, NEVER);
 
     // When
     await renderWith(gateway);
@@ -208,7 +218,7 @@ describe('TaskList', () => {
 
   it('given an empty title when the dialog is open then create is disabled', async () => {
     // Given
-    await renderWith(new FakeTaskGateway([of([])], NEVER));
+    await renderWith(new FakeTaskGateway([of([])], NEVER, NEVER));
 
     // When
     await openCreationDialog();
@@ -221,7 +231,7 @@ describe('TaskList', () => {
   it('given a title when I click create then the task is sent, the dialog closes and the list refreshes', async () => {
     // Given
     const created = aTask({ id: 'new', title: 'Fresh' });
-    const gateway = new FakeTaskGateway([of([]), of([created])], of(created));
+    const gateway = new FakeTaskGateway([of([]), of([created])], of(created), NEVER);
     await renderWith(gateway);
     await openCreationDialog();
     fireEvent.input(screen.getByLabelText('Titre'), { target: { value: 'Fresh' } });
@@ -242,6 +252,7 @@ describe('TaskList', () => {
       throwError(() => {
         return new Error('Title is too long');
       }),
+      NEVER,
     );
     await renderWith(gateway);
     await openCreationDialog();
@@ -258,7 +269,7 @@ describe('TaskList', () => {
 
   it('given the dialog is open when I click cancel then it closes without creating', async () => {
     // Given
-    const gateway = new FakeTaskGateway([of([])], NEVER);
+    const gateway = new FakeTaskGateway([of([])], NEVER, NEVER);
     await renderWith(gateway);
     await openCreationDialog();
 
@@ -273,7 +284,7 @@ describe('TaskList', () => {
 
   it('given the dialog is open when I press escape then it closes without creating', async () => {
     // Given
-    const gateway = new FakeTaskGateway([of([])], NEVER);
+    const gateway = new FakeTaskGateway([of([])], NEVER, NEVER);
     await renderWith(gateway);
     await openCreationDialog();
 
@@ -292,7 +303,7 @@ describe('TaskList', () => {
 
   it('given a creation in flight when I click create again then only one task is sent and create is disabled', async () => {
     // Given
-    const gateway = new FakeTaskGateway([of([])], NEVER);
+    const gateway = new FakeTaskGateway([of([])], NEVER, NEVER);
     await renderWith(gateway);
     await openCreationDialog();
     fireEvent.input(screen.getByLabelText('Titre'), { target: { value: 'Once' } });
@@ -313,7 +324,7 @@ describe('TaskList', () => {
     // Given
     const response = new Subject<Task>();
     const created = aTask({ id: 'late', title: 'Late' });
-    const gateway = new FakeTaskGateway([of([]), of([created])], response);
+    const gateway = new FakeTaskGateway([of([]), of([created])], response, NEVER);
     await renderWith(gateway);
     await openCreationDialog();
     fireEvent.input(screen.getByLabelText('Titre'), { target: { value: 'Late' } });
@@ -326,5 +337,145 @@ describe('TaskList', () => {
     // Then
     expect(await screen.findByText('Aucune tâche')).toBeTruthy();
     expect(screen.queryByText('Late')).toBeNull();
+  });
+
+  it('given a task in the list when I click its row then the dialog opens with its title, description and dates', async () => {
+    // Given
+    const task = aTask({
+      title: 'Write',
+      description: 'Draft',
+      createdAt: new Date(2026, 0, 2, 3, 4),
+      updatedAt: new Date(2026, 0, 3, 4, 5),
+      completedAt: new Date(2026, 0, 4, 5, 6),
+    });
+    await renderWith(new FakeTaskGateway([of([task])], NEVER, NEVER));
+
+    // When
+    await openEditionDialog('Write');
+
+    // Then
+    expect(screen.getByLabelText<HTMLInputElement>('Titre').value).toBe('Write');
+    expect(screen.getByLabelText<HTMLTextAreaElement>('Description').value).toBe('Draft');
+    const dialogText = document.querySelector('dialog')?.textContent;
+    expect(dialogText).toContain('02/01/2026 03:04');
+    expect(dialogText).toContain('03/01/2026 04:05');
+    expect(dialogText).toContain('04/01/2026 05:06');
+    expect(screen.getByRole('button', { name: 'Enregistrer', hidden: true })).toBeTruthy();
+  });
+
+  it('given the edition dialog when I change the title and save then the update is sent without confirmation, the dialog closes and the list refreshes', async () => {
+    // Given
+    const task = aTask({ id: 'a', title: 'Old' });
+    const gateway = new FakeTaskGateway(
+      [of([task]), of([aTask({ id: 'a', title: 'New' })])],
+      NEVER,
+      of(aTask({ id: 'a', title: 'New' })),
+    );
+    await renderWith(gateway);
+    await openEditionDialog('Old');
+    fireEvent.input(screen.getByLabelText('Titre'), { target: { value: 'New' } });
+
+    // When
+    screen.getByRole('button', { name: 'Enregistrer', hidden: true }).click();
+
+    // Then
+    expect(await screen.findByText('New')).toBeTruthy();
+    expect(gateway.updates).toEqual([{ id: 'a', draft: { title: 'New', description: null } }]);
+    expect(document.querySelector('dialog')?.open).toBe(false);
+  });
+
+  it('given the edition dialog when the title is emptied then save is disabled', async () => {
+    // Given
+    await renderWith(new FakeTaskGateway([of([aTask({ title: 'Old' })])], NEVER, NEVER));
+    await openEditionDialog('Old');
+
+    // When
+    fireEvent.input(screen.getByLabelText('Titre'), { target: { value: '' } });
+
+    // Then
+    await vi.waitFor(() => {
+      const save = screen.getByRole<HTMLButtonElement>('button', {
+        name: 'Enregistrer',
+        hidden: true,
+      });
+      expect(save.disabled).toBe(true);
+    });
+  });
+
+  it('given a server error when I save then its detail is shown and the dialog keeps my input', async () => {
+    // Given
+    const gateway = new FakeTaskGateway(
+      [of([aTask({ title: 'Old' })])],
+      NEVER,
+      throwError(() => {
+        return new Error('Title is too long');
+      }),
+    );
+    await renderWith(gateway);
+    await openEditionDialog('Old');
+    fireEvent.input(screen.getByLabelText('Titre'), { target: { value: 'Mine' } });
+
+    // When
+    screen.getByRole('button', { name: 'Enregistrer', hidden: true }).click();
+
+    // Then
+    expect((await screen.findByText('Title is too long')).getAttribute('role')).toBe('alert');
+    expect(document.querySelector('dialog')?.open).toBe(true);
+    expect(screen.getByLabelText<HTMLInputElement>('Titre').value).toBe('Mine');
+  });
+
+  it('given a task deleted elsewhere when I save then the error is shown and the list is refreshed', async () => {
+    // Given
+    const gateway = new FakeTaskGateway(
+      [of([aTask({ title: 'Gone' })]), of([])],
+      NEVER,
+      throwError(() => {
+        return new TaskNotFoundError('Task not found');
+      }),
+    );
+    await renderWith(gateway);
+    await openEditionDialog('Gone');
+
+    // When
+    screen.getByRole('button', { name: 'Enregistrer', hidden: true }).click();
+
+    // Then
+    expect(await screen.findByText('Task not found')).toBeTruthy();
+    expect(await screen.findByText('Aucune tâche')).toBeTruthy();
+  });
+
+  it('given the edition dialog when I click cancel then it closes without saving', async () => {
+    // Given
+    const gateway = new FakeTaskGateway([of([aTask({ title: 'Old' })])], NEVER, NEVER);
+    await renderWith(gateway);
+    await openEditionDialog('Old');
+
+    // When
+    screen.getByRole('button', { name: 'Annuler', hidden: true }).click();
+
+    // Then
+    await vi.waitFor(() => {
+      expect(document.querySelector('dialog')?.open).toBe(false);
+    });
+    expect(gateway.updates).toEqual([]);
+  });
+
+  it('given the edition dialog when I press escape then it closes without saving', async () => {
+    // Given
+    const gateway = new FakeTaskGateway([of([aTask({ title: 'Old' })])], NEVER, NEVER);
+    await renderWith(gateway);
+    await openEditionDialog('Old');
+
+    // When
+    fireEvent(
+      screen.getByRole('dialog', { hidden: true }),
+      new Event('cancel', { cancelable: true }),
+    );
+
+    // Then
+    await vi.waitFor(() => {
+      expect(document.querySelector('dialog')?.open).toBe(false);
+    });
+    expect(gateway.updates).toEqual([]);
   });
 });
