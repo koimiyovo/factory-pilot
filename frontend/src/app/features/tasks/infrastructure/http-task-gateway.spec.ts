@@ -5,14 +5,18 @@ import { firstValueFrom } from 'rxjs';
 import { HttpTaskGateway } from './http-task-gateway';
 
 describe('HttpTaskGateway', () => {
-  it('given tasks on the API when listing tasks then they are read from GET /api/v1/tasks with their dates converted', async () => {
-    // Given
+  let gateway: HttpTaskGateway;
+  let http: HttpTestingController;
+
+  beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [provideHttpClient(), provideHttpClientTesting(), HttpTaskGateway],
     });
-    const gateway = TestBed.inject(HttpTaskGateway);
-    const http = TestBed.inject(HttpTestingController);
+    gateway = TestBed.inject(HttpTaskGateway);
+    http = TestBed.inject(HttpTestingController);
+  });
 
+  it('given tasks on the API when listing tasks then they are read from GET /api/v1/tasks with their dates converted', async () => {
     // When
     const tasks = firstValueFrom(gateway.listTasks());
     const request = http.expectOne('/api/v1/tasks');
@@ -55,13 +59,6 @@ describe('HttpTaskGateway', () => {
   });
 
   it('given a draft when creating a task then it is posted to /api/v1/tasks and the created task returned', async () => {
-    // Given
-    TestBed.configureTestingModule({
-      providers: [provideHttpClient(), provideHttpClientTesting(), HttpTaskGateway],
-    });
-    const gateway = TestBed.inject(HttpTaskGateway);
-    const http = TestBed.inject(HttpTestingController);
-
     // When
     const created = firstValueFrom(gateway.createTask({ title: 'Write', description: null }));
     const request = http.expectOne('/api/v1/tasks');
@@ -86,13 +83,6 @@ describe('HttpTaskGateway', () => {
   });
 
   it('given a 400 problem when creating a task then the error carries its detail', async () => {
-    // Given
-    TestBed.configureTestingModule({
-      providers: [provideHttpClient(), provideHttpClientTesting(), HttpTaskGateway],
-    });
-    const gateway = TestBed.inject(HttpTaskGateway);
-    const http = TestBed.inject(HttpTestingController);
-
     // When
     const created = firstValueFrom(gateway.createTask({ title: ' ', description: null }));
     http
@@ -104,13 +94,6 @@ describe('HttpTaskGateway', () => {
   });
 
   it('given a network failure when creating a task then the error says the server is unreachable', async () => {
-    // Given
-    TestBed.configureTestingModule({
-      providers: [provideHttpClient(), provideHttpClientTesting(), HttpTaskGateway],
-    });
-    const gateway = TestBed.inject(HttpTaskGateway);
-    const http = TestBed.inject(HttpTestingController);
-
     // When
     const created = firstValueFrom(gateway.createTask({ title: 'Write', description: null }));
     http.expectOne('/api/v1/tasks').error(new ProgressEvent('error'));

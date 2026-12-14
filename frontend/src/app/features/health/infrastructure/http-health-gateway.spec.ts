@@ -5,14 +5,18 @@ import { firstValueFrom } from 'rxjs';
 import { HttpHealthGateway } from './http-health-gateway';
 
 describe('HttpHealthGateway', () => {
-  it('given the API reports up when reading the current status then it is up', async () => {
-    // Given
+  let gateway: HttpHealthGateway;
+  let http: HttpTestingController;
+
+  beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [provideHttpClient(), provideHttpClientTesting(), HttpHealthGateway],
     });
-    const gateway = TestBed.inject(HttpHealthGateway);
-    const http = TestBed.inject(HttpTestingController);
+    gateway = TestBed.inject(HttpHealthGateway);
+    http = TestBed.inject(HttpTestingController);
+  });
 
+  it('given the API reports up when reading the current status then it is up', async () => {
     // When
     const status = firstValueFrom(gateway.currentStatus());
     http.expectOne('/api/v1/status').flush({ status: 'UP' });
