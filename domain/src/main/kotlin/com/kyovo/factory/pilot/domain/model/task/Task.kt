@@ -14,7 +14,7 @@ data class Task(
         return copy(completedAt = at)
     }
 
-    fun rewrite(title: TaskTitle, description: TaskDescription?): Task {
+    fun update(title: TaskTitle, description: TaskDescription?): Task {
         return copy(title = title, description = description)
     }
 }

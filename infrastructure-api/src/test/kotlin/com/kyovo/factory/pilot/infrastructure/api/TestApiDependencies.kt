@@ -48,7 +48,7 @@ fun updateTaskIn(createdTasks: MutableList<Task>): UpdateTaskUseCase {
         if (index < 0) {
             throw TaskNotFoundException(command.id)
         }
-        val updatedTask = createdTasks[index].rewrite(command.title, command.description)
+        val updatedTask = createdTasks[index].update(command.title, command.description)
         createdTasks[index] = updatedTask
         updatedTask
     }

@@ -9,7 +9,7 @@ import com.kyovo.factory.pilot.domain.port.secondary.TaskRepository
 class UpdateTaskService(private val repository: TaskRepository) : UpdateTaskUseCase {
     override fun execute(command: UpdateTaskCommand): Task {
         val task = repository.findById(command.id) ?: throw TaskNotFoundException(command.id)
-        val updatedTask = task.rewrite(command.title, command.description)
+        val updatedTask = task.update(command.title, command.description)
         repository.save(updatedTask)
         return updatedTask
     }

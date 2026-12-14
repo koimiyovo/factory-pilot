@@ -3,7 +3,7 @@ package com.kyovo.factory.pilot.domain.model.task
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import java.time.Instant
-import java.util.UUID
+import java.util.*
 
 class TaskTest {
     private val createdAt = Timestamp(Instant.parse("2026-01-01T10:00:00Z"))
@@ -40,7 +40,7 @@ class TaskTest {
         val task = uncompletedTask().complete(firstCompletion)
 
         // When
-        val rewritten = task.rewrite(TaskTitle("Buy bread"), TaskDescription("Whole grain"))
+        val rewritten = task.update(TaskTitle("Buy bread"), TaskDescription("Whole grain"))
 
         // Then
         assertThat(rewritten).isEqualTo(task.copy(title = TaskTitle("Buy bread"), description = TaskDescription("Whole grain")))
@@ -49,10 +49,10 @@ class TaskTest {
     @Test
     fun `given a described task when rewriting it without description then the description is cleared`() {
         // Given
-        val task = uncompletedTask().rewrite(TaskTitle("Buy milk"), TaskDescription("Semi-skimmed"))
+        val task = uncompletedTask().update(TaskTitle("Buy milk"), TaskDescription("Semi-skimmed"))
 
         // When
-        val rewritten = task.rewrite(TaskTitle("Buy milk"), null)
+        val rewritten = task.update(TaskTitle("Buy milk"), null)
 
         // Then
         assertThat(rewritten.description).isNull()
