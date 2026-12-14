@@ -30,7 +30,16 @@ fun Route.taskRoutes(
     listTasks: ListTasksUseCase,
     completeTask: CompleteTaskUseCase,
     updateTask: UpdateTaskUseCase,
+    deleteTask: DeleteTaskUseCase,
 ) {
+    createTaskRoute(createTask)
+    listTasksRoute(listTasks)
+    updateTaskRoute(updateTask)
+    completeTaskRoute(completeTask)
+    deleteTaskRoute(deleteTask)
+}
+
+private fun Route.createTaskRoute(createTask: CreateTaskUseCase) {
     post("/tasks") {
         val request = call.receive<CreateTaskRequest>()
         val title = request.title
@@ -42,9 +51,15 @@ fun Route.taskRoutes(
         call.response.header(HttpHeaders.Location, "${apiVersion(1)}/tasks/${task.id.value}")
         call.respond(HttpStatusCode.Created, task.toResponse())
     }
+}
+
+private fun Route.listTasksRoute(listTasks: ListTasksUseCase) {
     get("/tasks") {
         call.respond(listTasks.execute().map { it.toResponse() })
     }
+}
+
+private fun Route.updateTaskRoute(updateTask: UpdateTaskUseCase) {
     put("/tasks/{id}") {
         val id = taskIdOrNull(call.parameters["id"])
         if (id == null) {
@@ -60,6 +75,9 @@ fun Route.taskRoutes(
         val command = UpdateTaskCommand(id, TaskTitle(title), request.description?.let { TaskDescription(it) })
         call.respond(updateTask.execute(command).toResponse())
     }
+}
+
+private fun Route.completeTaskRoute(completeTask: CompleteTaskUseCase) {
     put("/tasks/{id}/completion") {
         val id = taskIdOrNull(call.parameters["id"])
         if (id == null) {
@@ -70,7 +88,7 @@ fun Route.taskRoutes(
     }
 }
 
-fun Route.deleteTaskRoute(deleteTask: DeleteTaskUseCase) {
+private fun Route.deleteTaskRoute(deleteTask: DeleteTaskUseCase) {
     delete("/tasks/{id}") {
         val id = taskIdOrNull(call.parameters["id"])
         if (id == null) {
