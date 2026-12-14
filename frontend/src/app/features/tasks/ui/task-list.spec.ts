@@ -16,13 +16,33 @@ function aTask(overrides: Partial<Task>): Task {
   };
 }
 
-function fakeDialogSupport(): void {
+function fakeDialogSupport(): () => void {
+  const showModalDescriptor = Object.getOwnPropertyDescriptor(
+    HTMLDialogElement.prototype,
+    'showModal',
+  );
+  const closeDescriptor = Object.getOwnPropertyDescriptor(HTMLDialogElement.prototype, 'close');
   HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement): void {
     this.setAttribute('open', '');
   };
   HTMLDialogElement.prototype.close = function close(this: HTMLDialogElement): void {
     this.removeAttribute('open');
   };
+  return () => {
+    restoreProperty('showModal', showModalDescriptor);
+    restoreProperty('close', closeDescriptor);
+  };
+}
+
+function restoreProperty(
+  name: 'showModal' | 'close',
+  descriptor: PropertyDescriptor | undefined,
+): void {
+  if (descriptor === undefined) {
+    Reflect.deleteProperty(HTMLDialogElement.prototype, name);
+    return;
+  }
+  Object.defineProperty(HTMLDialogElement.prototype, name, descriptor);
 }
 
 async function openCreationDialog(): Promise<void> {
@@ -37,8 +57,14 @@ async function renderWith(gateway: FakeTaskGateway): Promise<void> {
 }
 
 describe('TaskList', () => {
+  let restoreDialogSupport: () => void;
+
   beforeEach(() => {
-    fakeDialogSupport();
+    restoreDialogSupport = fakeDialogSupport();
+  });
+
+  afterEach(() => {
+    restoreDialogSupport();
   });
 
   it('given existing tasks when the screen renders then they show title and description, newest first', async () => {
