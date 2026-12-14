@@ -1,4 +1,16 @@
 {
+  "permissions": {
+    "deny": [
+      "Skill(mattpocock-skills:tdd)",
+      "Skill(mattpocock-skills:tdd *)"
+    ]
+  },
+  "enabledPlugins": {
+    "mattpocock-skills@mattpocock": true,
+    "factory-core@software-factory": true,
+    "kotlin-factory@software-factory": true,
+    "angular-factory@software-factory": true
+  },
   "extraKnownMarketplaces": {
     "mattpocock": {
       "source": {
@@ -12,16 +24,5 @@
         "repo": "koimiyovo/software-factory"
       }
     }
-  },
-  "enabledPlugins": {
-    "mattpocock-skills@mattpocock": true,
-    "factory-core@software-factory": true,
-    "kotlin-factory@software-factory": true
-  },
-  "permissions": {
-    "deny": [
-      "Skill(mattpocock-skills:tdd)",
-      "Skill(mattpocock-skills:tdd *)"
-    ]
   }
 }
