@@ -30,6 +30,9 @@ export class DeleteConfirmation {
 
   protected cancel(event: Event): void {
     event.preventDefault();
+    if (this.isDeleting()) {
+      return;
+    }
     this.cancelled.emit();
   }
 }

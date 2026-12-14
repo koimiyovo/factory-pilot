@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from '@testing-library/angular';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/angular';
 import { NEVER, of, Subject, throwError } from 'rxjs';
 import { FakeTaskGateway } from '../application/fake-task-gateway';
 import { TaskGateway } from '../application/task-gateway';
@@ -566,6 +566,31 @@ describe('TaskList', () => {
       expect(document.querySelectorAll('dialog[open]').length).toBe(0);
     });
     expect(gateway.deletedIds).toEqual([]);
+  });
+
+  it('given a deletion in flight when I try to cancel then the confirmation stays open', async () => {
+    // Given
+    const gateway = new FakeTaskGateway([of([aTask({ title: 'Old' })])], NEVER, NEVER, NEVER);
+    await renderWith(gateway);
+    screen.getByRole('button', { name: 'Supprimer la tâche Old' }).click();
+    const confirmation = await screen.findByRole('dialog', { name: /^Supprimer/, hidden: true });
+    within(confirmation).getByRole('button', { name: 'Supprimer', hidden: true }).click();
+    await waitFor(() => {
+      expect(
+        within(confirmation)
+          .getByRole('button', { name: 'Annuler', hidden: true })
+          .hasAttribute('disabled'),
+      ).toBe(true);
+    });
+
+    // When
+    fireEvent(confirmation, new Event('cancel', { cancelable: true }));
+
+    // Then
+    await new Promise((resolve) => {
+      setTimeout(resolve, 50);
+    });
+    expect(document.querySelectorAll('dialog[open]').length).toBe(1);
   });
 
   it('given a task deleted elsewhere when I confirm then the error is shown and the list is refreshed', async () => {
