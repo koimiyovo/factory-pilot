@@ -3,7 +3,7 @@ package com.kyovo.factory.pilot.domain.model.task
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import java.time.Instant
-import java.util.UUID
+import java.util.*
 
 class TaskTest {
     private val createdAt = Timestamp(Instant.parse("2026-01-01T10:00:00Z"))
@@ -32,6 +32,30 @@ class TaskTest {
 
         // Then
         assertThat(completedAgain.completedAt).isEqualTo(firstCompletion)
+    }
+
+    @Test
+    fun `given a completed task when rewriting it then title and description change and dates are kept`() {
+        // Given
+        val task = uncompletedTask().complete(firstCompletion)
+
+        // When
+        val rewritten = task.update(TaskTitle("Buy bread"), TaskDescription("Whole grain"))
+
+        // Then
+        assertThat(rewritten).isEqualTo(task.copy(title = TaskTitle("Buy bread"), description = TaskDescription("Whole grain")))
+    }
+
+    @Test
+    fun `given a described task when rewriting it without description then the description is cleared`() {
+        // Given
+        val task = uncompletedTask().update(TaskTitle("Buy milk"), TaskDescription("Semi-skimmed"))
+
+        // When
+        val rewritten = task.update(TaskTitle("Buy milk"), null)
+
+        // Then
+        assertThat(rewritten.description).isNull()
     }
 
     private fun uncompletedTask(): Task {
