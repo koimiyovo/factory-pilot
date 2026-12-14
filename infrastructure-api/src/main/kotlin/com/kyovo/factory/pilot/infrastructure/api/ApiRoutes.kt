@@ -14,8 +14,8 @@ fun Route.apiRoutes(dependencies: ApiDependencies) {
             dependencies.listTasks,
             dependencies.completeTask,
             dependencies.updateTask,
-            dependencies.deleteTask,
         )
+        deleteTaskRoute(dependencies.deleteTask)
     }
 }
 
