@@ -1,6 +1,8 @@
 import { Observable } from 'rxjs';
 import { Task } from '../domain/task';
+import { TaskDraft } from '../domain/task-draft';
 
 export abstract class TaskGateway {
   abstract listTasks(): Observable<readonly Task[]>;
+  abstract createTask(draft: TaskDraft): Observable<Task>;
 }

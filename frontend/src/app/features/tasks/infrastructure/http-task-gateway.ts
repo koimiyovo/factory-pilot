@@ -1,9 +1,10 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { map, Observable } from 'rxjs';
-import { Task as TaskResponse } from '../../../../generated/api';
+import { catchError, map, Observable, throwError } from 'rxjs';
+import { ProblemDetails, Task as TaskResponse } from '../../../../generated/api';
 import { TaskGateway } from '../application/task-gateway';
 import { Task } from '../domain/task';
+import { TaskDraft } from '../domain/task-draft';
 
 @Injectable()
 export class HttpTaskGateway extends TaskGateway {
@@ -16,6 +17,25 @@ export class HttpTaskGateway extends TaskGateway {
       }),
     );
   }
+
+  override createTask(draft: TaskDraft): Observable<Task> {
+    return this.http.post<TaskResponse>('/api/v1/tasks', draft).pipe(
+      map(toTask),
+      catchError((error: unknown) => {
+        return throwError(() => {
+          return new Error(errorDetail(error));
+        });
+      }),
+    );
+  }
+}
+
+function errorDetail(error: unknown): string {
+  if (error instanceof HttpErrorResponse && error.status !== 0) {
+    const problem = error.error as Partial<ProblemDetails> | null;
+    return problem?.detail ?? 'La création de la tâche a échoué.';
+  }
+  return 'Le serveur est injoignable.';
 }
 
 function toTask(response: TaskResponse): Task {

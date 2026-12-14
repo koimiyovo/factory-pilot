@@ -1,11 +1,16 @@
 import { Observable } from 'rxjs';
 import { Task } from '../domain/task';
+import { TaskDraft } from '../domain/task-draft';
 import { TaskGateway } from './task-gateway';
 
 export class FakeTaskGateway extends TaskGateway {
+  readonly createdDrafts: TaskDraft[] = [];
   private readonly remainingResponses: Observable<readonly Task[]>[];
 
-  constructor(responses: readonly Observable<readonly Task[]>[]) {
+  constructor(
+    responses: readonly Observable<readonly Task[]>[],
+    private readonly creation: Observable<Task>,
+  ) {
     super();
     this.remainingResponses = [...responses];
   }
@@ -19,5 +24,10 @@ export class FakeTaskGateway extends TaskGateway {
       throw new Error('FakeTaskGateway has no response');
     }
     return next;
+  }
+
+  createTask(draft: TaskDraft): Observable<Task> {
+    this.createdDrafts.push(draft);
+    return this.creation;
   }
 }

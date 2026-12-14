@@ -1,0 +1,30 @@
+<dialog #dialog aria-labelledby="task-dialog-heading" (cancel)="cancel($event)">
+  <form (submit)="$event.preventDefault(); submit()">
+    <h2 id="task-dialog-heading">{{ heading() }}</h2>
+    <label>
+      Titre
+      <input
+        #titleInput
+        type="text"
+        name="title"
+        [value]="title()"
+        (input)="title.set(titleInput.value)"
+      />
+    </label>
+    <label>
+      Description
+      <textarea
+        #descriptionInput
+        name="description"
+        [value]="description()"
+        (input)="description.set(descriptionInput.value)"
+      >
+      </textarea>
+    </label>
+    @if (errorMessage() !== null) {
+      <p role="alert">{{ errorMessage() }}</p>
+    }
+    <button type="button" (click)="cancelled.emit()">Annuler</button>
+    <button type="submit" [disabled]="hasNoTitle() || isSubmitting()">{{ submitLabel() }}</button>
+  </form>
+</dialog>
