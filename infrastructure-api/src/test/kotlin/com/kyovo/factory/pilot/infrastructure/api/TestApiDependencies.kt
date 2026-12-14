@@ -12,43 +12,48 @@ import java.time.Instant
 import java.util.*
 
 fun apiDependenciesReporting(status: HealthStatus): ApiDependencies {
+    return apiDependenciesReportingAt(status) { Instant.now() }
+}
+
+fun apiDependenciesReportingAt(status: HealthStatus, now: () -> Instant): ApiDependencies {
     val createdTasks = mutableListOf<Task>()
     return ApiDependencies(
         { status },
-        createTaskWithRandomId(createdTasks),
+        createTaskWithRandomId(createdTasks, now),
         { createdTasks.toList() },
-        completeTaskIn(createdTasks),
-        updateTaskIn(createdTasks),
+        completeTaskIn(createdTasks, now),
+        updateTaskIn(createdTasks, now),
     )
 }
 
-fun createTaskWithRandomId(createdTasks: MutableList<Task>): CreateTaskUseCase {
+fun createTaskWithRandomId(createdTasks: MutableList<Task>, now: () -> Instant): CreateTaskUseCase {
     return CreateTaskUseCase { command ->
-        val task = Task(TaskId(UUID.randomUUID()), command.title, command.description, Timestamp(Instant.now()), null)
+        val createdAt = Timestamp(now())
+        val task = Task(TaskId(UUID.randomUUID()), command.title, command.description, createdAt, createdAt, null)
         createdTasks.add(task)
         task
     }
 }
 
-fun completeTaskIn(createdTasks: MutableList<Task>): CompleteTaskUseCase {
+fun completeTaskIn(createdTasks: MutableList<Task>, now: () -> Instant): CompleteTaskUseCase {
     return CompleteTaskUseCase { command ->
         val index = createdTasks.indexOfFirst { it.id == command.id }
         if (index < 0) {
             throw TaskNotFoundException(command.id)
         }
-        val completedTask = createdTasks[index].complete(Timestamp(Instant.now()))
+        val completedTask = createdTasks[index].complete(Timestamp(now()))
         createdTasks[index] = completedTask
         completedTask
     }
 }
 
-fun updateTaskIn(createdTasks: MutableList<Task>): UpdateTaskUseCase {
+fun updateTaskIn(createdTasks: MutableList<Task>, now: () -> Instant): UpdateTaskUseCase {
     return UpdateTaskUseCase { command ->
         val index = createdTasks.indexOfFirst { it.id == command.id }
         if (index < 0) {
             throw TaskNotFoundException(command.id)
         }
-        val updatedTask = createdTasks[index].update(command.title, command.description)
+        val updatedTask = createdTasks[index].update(command.title, command.description, Timestamp(now()))
         createdTasks[index] = updatedTask
         updatedTask
     }

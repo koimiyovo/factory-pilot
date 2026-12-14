@@ -57,6 +57,6 @@ class InMemoryTaskRepositoryTest {
     }
 
     private fun aTask(title: String): Task {
-        return Task(TaskId(UUID.randomUUID()), TaskTitle(title), null, Timestamp(Instant.EPOCH), null)
+        return Task(TaskId(UUID.randomUUID()), TaskTitle(title), null, Timestamp(Instant.EPOCH), Timestamp(Instant.EPOCH), null)
     }
 }

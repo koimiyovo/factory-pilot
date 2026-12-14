@@ -17,7 +17,7 @@ class HealthRouteTest {
             application { configureApi(dependenciesReporting(HealthStatus.UP)) }
 
             // When
-            val response = client.get("/health")
+            val response = client.get(HEALTH_PATH)
 
             // Then
             assertThat(response.status).isEqualTo(HttpStatusCode.OK)
@@ -32,7 +32,7 @@ class HealthRouteTest {
             application { configureApi(dependenciesReporting(HealthStatus.DOWN)) }
 
             // When
-            val response = client.get("/health")
+            val response = client.get(HEALTH_PATH)
 
             // Then
             assertThat(response.status).isEqualTo(HttpStatusCode.ServiceUnavailable)

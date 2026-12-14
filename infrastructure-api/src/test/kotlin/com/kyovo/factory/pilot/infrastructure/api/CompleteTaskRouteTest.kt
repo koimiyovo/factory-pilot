@@ -111,7 +111,7 @@ class CompleteTaskRouteTest {
 
     private suspend fun ApplicationTestBuilder.postTask(title: String): String {
         val response =
-            client.post("/api/v1/tasks") {
+            client.post(TASKS_PATH) {
                 contentType(ContentType.Application.Json)
                 setBody("""{"title":"$title"}""")
             }
@@ -123,6 +123,6 @@ class CompleteTaskRouteTest {
     }
 
     private suspend fun HttpClient.completeTask(id: String): HttpResponse {
-        return put("/api/v1/tasks/$id/completion")
+        return put(taskCompletionPath(id))
     }
 }

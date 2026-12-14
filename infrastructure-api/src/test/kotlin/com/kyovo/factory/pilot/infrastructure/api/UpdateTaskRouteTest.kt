@@ -21,6 +21,7 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
+import java.time.Instant
 import java.util.UUID
 
 class UpdateTaskRouteTest {
@@ -39,7 +40,7 @@ class UpdateTaskRouteTest {
             val body = parse(response)
             assertThat(body.getValue("title").jsonPrimitive.content).isEqualTo("Buy bread")
             assertThat(body.getValue("description").jsonPrimitive.content).isEqualTo("Whole grain")
-            val listed = Json.parseToJsonElement(client.get("/api/v1/tasks").bodyAsText()).jsonArray.single().jsonObject
+            val listed = Json.parseToJsonElement(client.get(TASKS_PATH).bodyAsText()).jsonArray.single().jsonObject
             assertThat(listed.getValue("title").jsonPrimitive.content).isEqualTo("Buy bread")
             assertThat(listed.getValue("description").jsonPrimitive.content).isEqualTo("Whole grain")
         }
@@ -175,7 +176,7 @@ class UpdateTaskRouteTest {
             // Given
             configureApplication()
             val id = postTask("""{"title":"Buy milk"}""")
-            val completed = parse(client.put("/api/v1/tasks/$id/completion"))
+            val completed = parse(client.put(taskCompletionPath(id)))
 
             // When
             val response = client.updateTask(id, """{"title":"Buy bread"}""")
@@ -189,7 +190,7 @@ class UpdateTaskRouteTest {
     }
 
     @Test
-    fun `given the same put twice when sending the second then the response is identical`() {
+    fun `given the same put twice when sending the second then only the update time may differ`() {
         testApplication {
             // Given
             configureApplication()
@@ -200,25 +201,73 @@ class UpdateTaskRouteTest {
             val second = client.updateTask(id, """{"title":"Buy bread","description":"Whole grain"}""").bodyAsText()
 
             // Then
-            assertThat(second).isEqualTo(first)
+            assertThat(withoutUpdatedAt(second)).isEqualTo(withoutUpdatedAt(first))
         }
     }
 
+    @Test
+    fun `given a task when putting then updatedAt is refreshed in the response and in the list`() {
+        testApplication {
+            // Given
+            val creationInstant = Instant.parse("2026-01-01T00:00:00Z")
+            val updateInstant = Instant.parse("2026-01-02T00:00:00Z")
+            val instants = ArrayDeque(listOf(creationInstant, updateInstant))
+            configureApplicationAt { instants.removeFirst() }
+            val id = postTask("""{"title":"Buy milk"}""")
+            val created = Json.parseToJsonElement(client.get(TASKS_PATH).bodyAsText()).jsonArray.single().jsonObject
+            assertThat(created.getValue("updatedAt").jsonPrimitive.content).isEqualTo(creationInstant.toString())
+
+            // When
+            val body = parse(client.updateTask(id, """{"title":"Buy milk"}"""))
+
+            // Then
+            assertThat(body.getValue("updatedAt").jsonPrimitive.content).isEqualTo(updateInstant.toString())
+            assertThat(body.getValue("createdAt").jsonPrimitive.content).isEqualTo(creationInstant.toString())
+            val listed = Json.parseToJsonElement(client.get(TASKS_PATH).bodyAsText()).jsonArray.single().jsonObject
+            assertThat(listed.getValue("updatedAt")).isEqualTo(body.getValue("updatedAt"))
+        }
+    }
+
+    @Test
+    fun `given a task when completing it after a put then updatedAt is unchanged`() {
+        testApplication {
+            // Given
+            configureApplication()
+            val id = postTask("""{"title":"Buy milk"}""")
+            val updated = parse(client.updateTask(id, """{"title":"Buy bread"}"""))
+
+            // When
+            val completed = parse(client.put(taskCompletionPath(id)))
+
+            // Then
+            assertThat(completed.getValue("updatedAt")).isEqualTo(updated.getValue("updatedAt"))
+        }
+    }
+
+    private fun withoutUpdatedAt(json: String): JsonObject {
+        return JsonObject(Json.parseToJsonElement(json).jsonObject - "updatedAt")
+    }
+
     private suspend fun ApplicationTestBuilder.assertUnchanged() {
-        val listed = Json.parseToJsonElement(client.get("/api/v1/tasks").bodyAsText()).jsonArray.single().jsonObject
+        val listed = Json.parseToJsonElement(client.get(TASKS_PATH).bodyAsText()).jsonArray.single().jsonObject
         assertThat(listed.getValue("title").jsonPrimitive.content).isEqualTo("Buy milk")
         assertThat(listed.getValue("description").jsonPrimitive.content).isEqualTo("Semi-skimmed")
+        assertThat(listed.getValue("updatedAt")).isEqualTo(listed.getValue("createdAt"))
     }
 
     private fun ApplicationTestBuilder.configureApplication() {
+        configureApplicationAt { Instant.now() }
+    }
+
+    private fun ApplicationTestBuilder.configureApplicationAt(now: () -> Instant) {
         application {
-            configureApi(apiDependenciesReporting(HealthStatus.UP))
+            configureApi(apiDependenciesReportingAt(HealthStatus.UP, now))
         }
     }
 
     private suspend fun ApplicationTestBuilder.postTask(json: String): String {
         val response =
-            client.post("/api/v1/tasks") {
+            client.post(TASKS_PATH) {
                 contentType(ContentType.Application.Json)
                 setBody(json)
             }
@@ -238,7 +287,7 @@ class UpdateTaskRouteTest {
     }
 
     private suspend fun HttpClient.updateTask(id: String, json: String): HttpResponse {
-        return put("/api/v1/tasks/$id") {
+        return put(taskPath(id)) {
             contentType(ContentType.Application.Json)
             setBody(json)
         }

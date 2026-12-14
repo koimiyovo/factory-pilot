@@ -5,6 +5,7 @@ data class Task(
     val title: TaskTitle,
     val description: TaskDescription?,
     val createdAt: Timestamp,
+    val updatedAt: Timestamp,
     val completedAt: Timestamp?,
 ) {
     fun complete(at: Timestamp): Task {
@@ -14,7 +15,7 @@ data class Task(
         return copy(completedAt = at)
     }
 
-    fun update(title: TaskTitle, description: TaskDescription?): Task {
-        return copy(title = title, description = description)
+    fun update(title: TaskTitle, description: TaskDescription?, at: Timestamp): Task {
+        return copy(title = title, description = description, updatedAt = at)
     }
 }

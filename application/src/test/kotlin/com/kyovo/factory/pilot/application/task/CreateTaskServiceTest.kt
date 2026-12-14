@@ -25,7 +25,7 @@ class CreateTaskServiceTest {
         val task = service.execute(CreateTaskCommand(TaskTitle("Buy milk"), null))
 
         // Then
-        assertThat(task).isEqualTo(Task(id, TaskTitle("Buy milk"), null, createdAt, null))
+        assertThat(task).isEqualTo(Task(id, TaskTitle("Buy milk"), null, createdAt, createdAt, null))
         assertThat(repository.saved).containsExactly(task)
     }
 
@@ -42,7 +42,7 @@ class CreateTaskServiceTest {
         val task = service.execute(CreateTaskCommand(TaskTitle("Buy milk"), description))
 
         // Then
-        assertThat(task).isEqualTo(Task(id, TaskTitle("Buy milk"), description, createdAt, null))
+        assertThat(task).isEqualTo(Task(id, TaskTitle("Buy milk"), description, createdAt, createdAt, null))
         assertThat(repository.saved).containsExactly(task)
     }
 

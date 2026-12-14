@@ -21,6 +21,6 @@ fun wiredDependencies(): ApiDependencies {
         CreateTaskService(taskRepository, taskIdGenerator, clock),
         ListTasksService(taskRepository),
         CompleteTaskService(taskRepository, clock),
-        UpdateTaskService(taskRepository),
+        UpdateTaskService(taskRepository, clock),
     )
 }
