@@ -29,7 +29,8 @@ jobs:
           plugins: |
             mattpocock-skills@mattpocock
             factory-core@software-factory
-            kotlin-factory@software-factory
+            kotlin-core@software-factory
+            kotlin-api-factory@software-factory
             angular-factory@software-factory
           prompt: |
             Review pull request #${{ github.event.pull_request.number }} in ${{ github.repository }}.
