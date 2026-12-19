@@ -35,7 +35,7 @@
         <enforcer.version>3.7.0</enforcer.version>
         <ktlint-plugin.version>3.7.1</ktlint-plugin.version>
         <detekt.version>1.23.8</detekt.version>
-        <dependency-check.version>13.0.0</dependency-check.version>
+        <dependency-check.version>13.1.0</dependency-check.version>
         <git-build-hook.version>3.6.0</git-build-hook.version>
         <dependency-plugin.version>3.11.0</dependency-plugin.version>
         <ktlint-cli.version>1.8.0</ktlint-cli.version>
