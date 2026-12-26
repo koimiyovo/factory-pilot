@@ -26,8 +26,8 @@
         <maven.compiler.release>25</maven.compiler.release>
         <kotlin.version>2.5.0</kotlin.version>
         <kotlin.compiler.jvmTarget>25</kotlin.compiler.jvmTarget>
-        <ktor.version>3.6.2</ktor.version>
-        <logback.version>1.6.8</logback.version>
+        <ktor.version>3.6.3</ktor.version>
+        <logback.version>1.6.10</logback.version>
         <junit.version>6.1.3</junit.version>
         <assertj.version>3.27.7</assertj.version>
         <konsist.version>0.18.1</konsist.version>
